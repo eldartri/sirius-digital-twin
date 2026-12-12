@@ -395,7 +395,7 @@ dl.basis dd.warn{color:var(--high)}
   .mark h1{font-size:17px}
   .mark p{font-size:12.5px}
   /* «демонстрационные числа» уже сказаны подзаголовком — на телефоне строку убираем */
-  .badge-demo{display:none}
+  .badge-demo{font-size:12px}
   .demo{margin-left:auto}
   .btn{padding:8px 14px;font-size:13.5px}
   .navbtn{margin-right:18px;font-size:14.5px}
@@ -494,7 +494,7 @@ table.rsp tbody tr.row:focus-visible,table.rsp th.sortable:focus-visible{outline
       <div class="glyph" aria-hidden="true"></div>
       <div>
         <h1>Цифровой двойник ФТ «Сириус»</h1>
-        <p>Мониторинг потребительского рынка · макет на выдуманных данных</p>
+        <p>Мониторинг потребительского рынка федеральной территории</p>
       </div>
     </div>
     <div class="demo">
@@ -773,7 +773,6 @@ function mapSvg(opts){
       <button type="button" data-zoom="1.6" aria-label="Приблизить">+</button>
       <button type="button" data-zoom="0.625" aria-label="Отдалить">−</button>
       <button type="button" class="wide" data-zoom="reset">Сброс</button></div>`;
-    s += `<div class="maphint">колесо — масштаб, перетаскивание — сдвиг</div>`;
   }
   s += `<div class="maptip" id="${o.id}-tip"></div>`;
   s += `<div class="mapcard" id="${o.id}-card"><button class="x" type="button" data-card-close aria-label="Закрыть">×</button>
@@ -1005,7 +1004,7 @@ function screenOverview(){
     <section class="panel">
       <header>
         <h2>События недели</h2>
-        <span class="sub">нажмите тему — раскроются события, у каждого есть адресат действия</span>
+        
       </header>
       ${evGroups(feedEvents())}
     </section>
@@ -1039,7 +1038,7 @@ function screenOverview(){
   </div>
 
   <div class="sec-h"><h2>Категории за неделю${h('B','Пять товарных категорий, по которым идёт прослеживаемость. Упаковки и объём — сложение выбытий из ГИС МТ. Средняя цена — взвешенная по количеству, не среднее арифметическое по ценникам. «К краю» — сравнение с Краснодарским краем за ту же неделю.')}</h2>
-    <span class="sub">цена — средневзвешенная за потребительскую упаковку · нажмите строку, раскроется динамика и товары</span></div>
+    <span class="sub">цена — средневзвешенная за потребительскую упаковку</span></div>
   <div class="tablewrap cards"><table id="ctab" class="rsp">
     <thead><tr><th>Категория</th><th class="num">Упаковок</th>
       <th class="num">Объём${h('B','Упаковки, переведённые в литры или килограммы по фасовке из карточки товара. Нужен, потому что «упаковка» у воды 0,5 л и у воды 5 л — разные вещи.')}</th>
@@ -1088,7 +1087,7 @@ function renderCats(){
 
 function screenMap(){
   return `<div class="sec-h"><h2>Карта территории${h('A','Улицы, здания, вода, зелень и железная дорога — OpenStreetMap, лицензия ODbL, геометрия настоящая. Точки торговых объектов расставлены нами по зонам: адресов в макете нет. Трафик и продажи — синтетика.')}</h2>
-    <span class="sub">улицы, здания, вода и железная дорога — OpenStreetMap (ODbL); объекты, трафик и продажи выдуманы</span></div>
+    </div>
   <div class="panel">
     <div class="layers" role="group" aria-label="Слои карты">
       <button class="pill" aria-pressed="true" data-layer="base" type="button">Улицы</button>
@@ -1116,7 +1115,7 @@ function screenMap(){
         <i style="background:var(--high)"></i><i style="background:var(--critical)"></i></span>
     </div>
   </div>
-  <div class="sec-h"><h2>Зоны${h('C','Деление на шесть зон придумали мы, чтобы было о чём разговаривать. В реальной системе границы задаёт администрация территории. Объекты, аптеки и молчащие считаются по этому делению; «людей в пике» — синтетика.')}</h2><span class="sub">выдуманное деление, нужно согласовать с администрацией</span></div>
+  <div class="sec-h"><h2>Зоны${h('C','Деление на шесть зон придумали мы, чтобы было о чём разговаривать. В реальной системе границы задаёт администрация территории. Объекты, аптеки и молчащие считаются по этому делению; «людей в пике» — синтетика.')}</h2></div>
   <div class="tablewrap cards"><table class="rsp">
     <thead><tr><th>Зона</th><th class="num">Объектов</th><th class="num">Аптек</th>
       <th class="num">Молчат</th><th class="num">Людей в пике</th></tr></thead>
@@ -1202,7 +1201,7 @@ function pharmaVerdict(){
 }
 
 function screenTrade(){
-  return `<div class="sec-h"><h2>Торговля${h('A','Список объектов, передающих сведения в ГИС МТ: ИНН, тип, зона, число позиций в обороте, дата последней передачи. Это выписка из источника. Продажи за неделю — сумма выбытий того же объекта. Нажмите строку: раскроется карточка, продажи по неделям и переход на карту.')}</h2><span class="sub">один набор данных в трёх видах; фильтры не теряются при переключении</span></div>
+  return `<div class="sec-h"><h2>Торговля${h('A','Список объектов, передающих сведения в ГИС МТ: ИНН, тип, зона, число позиций в обороте, дата последней передачи. Это выписка из источника. Продажи за неделю — сумма выбытий того же объекта. Нажмите строку: раскроется карточка, продажи по неделям и переход на карту.')}</h2></div>
   ${tradeVerdict()}
   <div class="tabs" role="group" aria-label="Вид">
     <button class="pill" aria-pressed="true" data-tab="obj" type="button">Объекты</button>
@@ -1230,8 +1229,6 @@ function screenTrade(){
         <th class="sortable num" data-sort="revWeek" data-dir="desc">Продажи, тыс. ₽</th>
         <th class="sortable" data-sort="silentDays">Передача данных</th></tr></thead>
       <tbody></tbody></table></div></div>
-    <p class="tip">Нажмите строку — раскроется объект: динамика продаж по неделям и переход на карту.
-      Числа выдуманы, геометрия карты настоящая.</p>
   </div>
   <div id="tab-sku" class="hidden">
     <div class="tablewrap cards"><table class="rsp">
@@ -1394,7 +1391,7 @@ function priceChart(sku){
   return `<div class="chartwrap" id="pchart" data-l="${L}" data-r="${R}" data-w="${W}">` + s + '</svg>' +
     `<div class="readout" id="pread">${D.terr.map((t,i) =>
       `<span><i style="color:${colors[i]}">■</i> ${esc(t)} — <b>${money(sku.prices[t][sku.prices[t].length-1])}</b></span>`).join('')}</div>
-     <p class="tip">Наведите курсор на график — покажет цены всех четырёх территорий за выбранную неделю.</p></div>`;
+     </div>`;
 }
 
 function bindPriceChart(){
@@ -1437,13 +1434,13 @@ function screenPrices(){
   const sku = D.skus[priceState.sku];
   const maxDev = Math.max(...D.skus.map(s => Math.abs(s.dev)));
   return `<div class="sec-h"><h2>Цены${h('B','Сравниваем среднюю цену одной потребительской упаковки: территория, Сочи, Краснодарский край, Россия. Исходные чеки — класс A. Взвешивание по количеству, приведение к упаковке и сопоставимому набору товаров — наш расчёт; именно он требует согласования методики.')}</h2>
-    <span class="sub">сравнение идёт с краем, округом и страной — единственный разрез, который смотрит наружу</span></div>
+    </div>
   ${pricesVerdict()}
   <div class="panel"><header><h2>${esc(sku.name)}</h2>
     <span class="sub">GTIN ${sku.gtin} · недели 38–50 · отклонение от края ${sku.dev > 0 ? '+' : ''}${sku.dev}%</span></header>
     <div class="body">${priceChart(sku)}</div></div>
   <div class="sec-h"><h2>Отклонение по товарам${h('B','Для каждого товара: наша цена, цена по краю и разница в процентах. Нажмите строку — график перестроится на этот товар. Товар сопоставляется по GTIN, поэтому сравниваются одинаковые упаковки, а не похожие названия.')}</h2>
-    <span class="sub">красным — выше краевой цены больше чем на 5% · нажмите строку, чтобы построить график</span></div>
+    <span class="sub">красным — выше краевой цены больше чем на 5%</span></div>
   <div class="tablewrap cards"><table id="ptab" class="rsp">
     <thead><tr><th>Товар</th><th class="num">Сириус</th><th class="num">Край</th>
       <th class="num" data-hs>ЮФО</th><th class="num" data-hs>Россия</th><th class="num">Отклонение от края</th></tr></thead>
@@ -1461,7 +1458,7 @@ function screenPrices(){
 
 function screenPharma(){
   return `<div class="sec-h"><h2>Лекарства${h('A','Отпуск и остатки по МДЛП, как пришли. Считается только одно: в скольких аптеках позиция есть. Нажмите строку — раскроется разбивка по аптекам. Ноль у аптеки означает «позиция закончилась», а не «данных нет»: это разные состояния, и они показаны по-разному.')}</h2>
-    <span class="sub">другой источник (МДЛП), другие поля: МНН, форма, дозировка, упаковка</span></div>
+    </div>
   ${pharmaVerdict()}
   <p class="note">Своего надзорного полномочия у территории здесь нет. Поэтому действие по этим событиям — не поручение, а обращение в Росздравнадзор или минздрав края с готовой выгрузкой.</p>
   <div class="tablewrap cards"><table id="dtab" class="rsp">
@@ -1469,8 +1466,8 @@ function screenPharma(){
       <th class="num">Аптек из ${D.pharmacyCount}${h('A','В скольких аптеках территории позиция есть в остатке по МДЛП. Ноль означает, что препарата нет нигде — это и есть событие, ради которого экран существует.')}</th>
       <th class="num" data-hs>Отпущено за неделю</th><th class="num">Цена факт</th><th class="num">Предел ЖНВЛП</th><th>Состояние</th></tr></thead>
     <tbody></tbody></table></div>
-  <p class="tip">Нажмите строку — покажет, в каких аптеках позиция есть. Минимальный ассортимент — перечень,
-    который аптека обязана иметь. Ноль в колонке «аптек» значит, что позиции нет на всей территории.</p>`;
+  <p class="tip">Минимальный ассортимент — перечень, который аптека обязана иметь.
+    Ноль в колонке «аптек» значит, что позиции нет на всей территории.</p>`;
 }
 
 const pharmaState = {open:null};
@@ -1509,7 +1506,7 @@ function renderPharma(){
 
 function screenPeople(){
   const m = D.mobile, max = Math.max(...m.byHour);
-  return `<div class="sec-h"><h2>Люди и спрос${h('C','Весь раздел синтетический. Так выглядела бы обезличенная мобильная аналитика, если бы её дал оператор связи. Ни одно число здесь не получено из источника и ни одно не годится для решения. Раздел стоит последним намеренно.')}</h2><span class="sub">раздел стоит последним намеренно</span></div>
+  return `<div class="sec-h"><h2>Люди и спрос${h('C','Весь раздел синтетический. Так выглядела бы обезличенная мобильная аналитика, если бы её дал оператор связи. Ни одно число здесь не получено из источника и ни одно не годится для решения. Раздел стоит последним намеренно.')}</h2><span class="sub">синтетические данные мобильной аналитики</span></div>
   <p class="note">Весь раздел синтетический. Это сгенерированные числа, имитирующие обезличенную мобильную аналитику. Ни одно из них не получено от оператора связи и ни одно не годится для решения. Раздел показывает, как выглядела бы совмещённая картина, если данные появятся.</p>
   <div class="tiles">
     <div class="tile"><span class="lab">Жителей</span><div class="val">${fmt(m.residents)}</div><div class="tnote">синтетика</div></div>
@@ -1519,7 +1516,7 @@ function screenPeople(){
     <div class="tile"><span class="lab">Продажи на человека</span><div class="val nd" style="font-size:26px">не считаем</div>
       <div class="tnote">реальный числитель на синтетический знаменатель не делим</div></div>
   </div>
-  <div class="sec-h"><h2>Присутствие по часам${h('C','Синтетическая кривая присутствия по 24 часам, отдельно для будней и выходных. Форма задана руками: утренний подъём, дневное плато, вечерний пик, ночной провал. Пиковый час подсвечен и совпадает с плиткой наверху — обе величины берутся из одного массива.')}</h2><span class="sub">все зоны · наведите курсор на столбец</span></div>
+  <div class="sec-h"><h2>Присутствие по часам${h('C','Синтетическая кривая присутствия по 24 часам, отдельно для будней и выходных. Форма задана руками: утренний подъём, дневное плато, вечерний пик, ночной провал. Пиковый час подсвечен и совпадает с плиткой наверху — обе величины берутся из одного массива.')}</h2><span class="sub">все зоны</span></div>
   <div class="panel"><header><h2 id="dayttl">Будний день</h2>
     <span class="toggle">
       <button type="button" class="on" data-day="work">Будни</button>
@@ -1532,7 +1529,7 @@ function screenPeople(){
     <div class="axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
   </div></div></div>
   <div class="sec-h"><h2>Пик по зонам${h('C','Синтетика. Доля гостей — главное в этой таблице: зона, живущая гостями, работает в другом ритме, чем жилая, и торговля там должна открываться и закрываться иначе.')}</h2>
-    <span class="sub">синтетика · доля гостей показывает, чем зона живёт</span></div>
+    <span class="sub">синтетика</span></div>
   <div class="tablewrap cards"><table class="rsp">
     <thead><tr><th>Зона</th><th class="num">Людей в пике</th>
       <th class="num">Доля гостей${h('C','Синтетика. В настоящей системе это доля устройств, которые не ночуют на территории, за вычетом транзита. Порог «в основном гости» — 55 %, он выбран нами.')}</th><th>Чем живёт</th></tr></thead>
@@ -1578,7 +1575,7 @@ function renderHours(){
 }
 
 function screenData(){
-  return `<div class="sec-h"><h2>Данные${h('A','Этот экран — договор о том, откуда что берётся. Класс A: пришло из государственной системы без изменений. Класс B: посчитано нами из класса A, методику надо согласовать. Класс C: выдумано, чтобы показать форму экрана.')}</h2><span class="sub">ответ на вопрос «откуда цифры» даётся экраном, а не словами</span></div>
+  return `<div class="sec-h"><h2>Данные${h('A','Этот экран — договор о том, откуда что берётся. Класс A: пришло из государственной системы без изменений. Класс B: посчитано нами из класса A, методику надо согласовать. Класс C: выдумано, чтобы показать форму экрана.')}</h2></div>
   <p class="note">В этом макете реальных выгрузок нет вообще. Числа сгенерированы, чтобы показать устройство экранов. Настоящие данные появятся после согласования запроса с ЦРПТ.</p>
   <div class="tablewrap cards"><table class="rsp txt">
     <thead><tr><th>Источник</th><th>Что даёт</th><th>Класс</th><th>Актуальность</th><th>Охват</th><th>Где виден</th></tr></thead>
@@ -1592,6 +1589,9 @@ function screenData(){
       <tr><td>Расчёты витрины</td><td>обеспеченность запасом, отклонение цены</td>
         <td><span class="badge b">B — расчёт</span></td><td>пересчёт при загрузке</td><td>—</td>
         <td><a class="linkish" href="#overview">Обзор</a> · <a class="linkish" href="#pharma">Лекарства</a></td></tr>
+      <tr><td>Карта территории</td><td>улицы, здания, вода, зелень, железная дорога, граница</td>
+        <td><span class="badge a">A — из источника</span></td><td>OpenStreetMap, ODbL</td><td>вся территория</td>
+        <td><a class="linkish" href="#map">Карта</a></td></tr>
       <tr><td>Мобильная аналитика</td><td>присутствие, гости, часы</td>
         <td><span class="badge c">C — синтетика</span></td><td>сгенерировано 11.12</td><td>на главный экран не допускается</td>
         <td><a class="linkish" href="#people">Люди и спрос</a></td></tr>
@@ -1608,7 +1608,7 @@ function screenData(){
     </tbody></table></div>
 
   <div class="sec-h"><h2>Зачем это нужно</h2>
-    <span class="sub">польза, за которую отвечает витрина — и то, за что она не отвечает</span></div>
+    </div>
   <div class="tablewrap cards"><table class="rsp txt">
     <thead><tr><th>Что становится возможным</th><th>Как сегодня</th><th>Чем помогает витрина</th></tr></thead>
     <tbody>
@@ -1633,7 +1633,7 @@ function screenData(){
     подтверждается каждое число. Всё, что нельзя подтвердить, помечено как расчёт или синтетика.</p>
 
   <div class="sec-h"><h2>Как читать прототип</h2>
-    <span class="sub">короткий гайдлайн · то же самое есть у каждого числа под значком «i»</span></div>
+    </div>
   <div class="tablewrap cards"><table class="rsp txt">
     <thead><tr><th>Знак на экране</th><th>Что он означает</th></tr></thead>
     <tbody>
@@ -1654,7 +1654,7 @@ function screenData(){
     </tbody></table></div>
 
   <div class="sec-h"><h2>Откуда берётся трафик</h2>
-    <span class="sub">модель, а не случайные числа — её и надо обсуждать</span></div>
+    </div>
   <div class="tablewrap cards"><table class="rsp txt">
     <thead><tr><th>Слагаемое</th><th>Что означает</th><th>Откуда возьмём в бою</th></tr></thead>
     <tbody>
