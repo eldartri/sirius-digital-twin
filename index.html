@@ -129,7 +129,7 @@ nav.main{border-bottom:1px solid var(--border);background:var(--bg);position:sti
 .panel .gbody:last-child,.panel .gsum:last-child{border-bottom:0}
 @media (prefers-reduced-motion:reduce){.gsum .chev{transition:none}}
 
-/* лента событий: группы по темам (замечание Eldar 11.12 — «несплошной лентой») */
+/* лента событий: группы по темам — по замечанию к первой версии: «несплошной лентой» */
 .evgroup{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:11px 22px 10px;
   background:var(--control);border-top:1px solid var(--divider);border-bottom:1px solid var(--divider)}
 .evgroup:first-of-type{border-top:0}
@@ -215,6 +215,34 @@ svg.map.grabbing{cursor:grabbing}
 .map.off-objects .objects{display:none}
 .map.off-events .events{display:none}
 .map.off-labels .lbls{display:none}
+.map.off-presence .presence{display:none}
+.map.off-silence .silence{display:none}
+.map.off-drug .drugmap{display:none}
+.map .presence circle{fill:var(--accent);fill-opacity:.13;stroke:var(--accent);stroke-opacity:.45;stroke-width:1.5}
+.map .presence text{fill:var(--text);font-size:12px;font-weight:650;paint-order:stroke;stroke:var(--surface);stroke-width:3.5px;stroke-linejoin:round}
+.map .silence circle{fill:none;stroke-width:2.5}
+.map .silence .warn{stroke:var(--medium)}
+.map .silence .bad{stroke:var(--critical)}
+.map .drugmap circle{stroke:var(--surface);stroke-width:2}
+.map .drugmap .yes{fill:var(--good)}
+.map .drugmap .no{fill:var(--critical)}
+.msearch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.msearch input{flex:1 1 260px;min-width:0}
+.msearch .mnote{color:var(--muted);font-size:13px}
+.skucard .body{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px 26px;align-items:start}
+.skucard .fct{min-width:0}
+.skucard .fct dt{color:var(--muted);font-size:12.5px;margin:0 0 3px}
+.skucard .fct dd{margin:0;font-size:19px;font-weight:650;letter-spacing:-.01em}
+.skucard .fct dd .u{font-size:12.5px;font-weight:500;color:var(--muted);margin-left:4px}
+.skucard .fct .sub2{font-weight:400}
+.skucard .gap{grid-column:1 / -1;margin:2px 0 0}
+.rank{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;
+  border-radius:7px;background:var(--line);color:var(--text);font-size:12.5px;font-weight:650;margin-left:6px}
+.rank.top{background:var(--accent);color:#fff}
+.gapline{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.gapline b{font-variant-numeric:tabular-nums}
+.gapslist{margin:0 0 18px;padding-left:20px;color:var(--muted);line-height:1.65;max-width:72ch}
+.gapslist li{margin:0 0 6px}
 .map .slabel{opacity:0;transition:opacity .15s}
 .map.zoomed .slabel{opacity:1}
 .map .sales circle{mix-blend-mode:screen}
@@ -272,7 +300,7 @@ th .hint{margin-left:5px}
 .tband .tnote{flex:1;min-width:220px;color:var(--muted);font-size:12.5px;opacity:.85}
 
 /* плитки */
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:18px 20px}
 .tile .lab{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
 .tile .val{font-size:33px;font-weight:600;line-height:1.1;margin-top:6px;letter-spacing:-.5px}
@@ -313,6 +341,16 @@ tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .ctrls input[type="search"]{min-width:260px}
 .ctrls input:focus-visible,.ctrls select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .ctrls .count{color:var(--muted);font-size:13.5px;margin-left:auto}
+.fbar{border-bottom:1px solid var(--border);background:var(--bg)}
+.fbar-in{max-width:1440px;margin:0 auto;padding:10px 28px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fbar label{color:var(--muted);font-size:13px}
+.fbar select{background:var(--control);border:1px solid transparent;color:var(--text);border-radius:var(--r-ctl);padding:7px 11px;font-size:14px;font-family:var(--font)}
+.fbar select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.fbar .scope{color:var(--muted);font-size:13px;margin-left:auto}
+.fbar .scope b{color:var(--text);font-weight:600}
+.fbar .reset{border:0;background:none;color:var(--accent);font:inherit;font-size:13.5px;cursor:pointer;padding:6px 2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.fnote{color:var(--muted);font-size:13.5px;margin:16px 0 0;padding-left:10px;border-left:2px solid var(--border)}
 .linkish{background:none;border:0;color:var(--accent);font:inherit;font-size:13.5px;padding:0;cursor:pointer;text-decoration:none}
 .linkish:hover{text-decoration:underline}
 tr.detail td{background:var(--bg);border-top:0;padding-top:0}
@@ -381,11 +419,18 @@ dl.basis dd.warn{color:var(--high)}
 .sec-h{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:26px 0 14px}
 .sec-h h2{font-size:21px;font-weight:600}
 .sec-h .sub{color:var(--muted);font-size:14px}
-@media (max-width:1100px){.overview{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.overview{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px){
-  .tiles{grid-template-columns:minmax(0,1fr)}
+  .tiles{grid-template-columns:minmax(0,1fr)}.tiles.four{grid-template-columns:minmax(0,1fr)}
   .wrap{padding:0 16px 56px}
   .top-in,.nav-in{padding-left:16px;padding-right:16px}
+  .fbar-in{padding-left:16px;padding-right:16px;gap:8px;display:grid;
+    grid-template-columns:1fr 1fr;align-items:center}
+  .fbar label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .fbar select{width:100%}
+  .fbar #fzone{grid-column:1 / -1}
+  .fbar .reset{justify-self:end;padding:0}
+  .fbar .scope{margin-left:0;grid-column:1 / -1}
   /* на телефоне две липкие полосы съедали треть экрана — отпускаем их */
   header.top{position:static}
   nav.main{position:relative;top:auto}
@@ -508,6 +553,8 @@ table.rsp tbody tr.row:focus-visible,table.rsp th.sortable:focus-visible{outline
   <div class="nav-in" id="nav"></div>
 </nav>
 
+<div class="fbar" id="fbar" aria-label="Сквозной фильтр"></div>
+
 <main class="wrap" id="main"></main>
 
 <div class="scrim" id="scrim"></div>
@@ -543,6 +590,8 @@ table.rsp tbody tr.row:focus-visible,table.rsp th.sortable:focus-visible{outline
 const D = JSON.parse(document.getElementById('demo-data').textContent);
 const fmt = n => n.toLocaleString('ru-RU');
 const money = n => n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ₽';
+/* Русская запись дробного числа: запятая, а не точка. */
+const dec = v => String(v).replace('.', ',');
 const plural = (n,a,b,c) => n + ' ' + (n%10===1&&n%100!==11 ? a : n%10>=2&&n%10<=4&&(n%100<10||n%100>=20) ? b : c);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LVC = {critical:'var(--critical)',high:'var(--high)',medium:'var(--medium)',normal:'var(--normal)'};
@@ -550,7 +599,8 @@ const TYPEC = {shop:'var(--normal)',pharmacy:'var(--good)',horeca:'var(--medium)
 
 const SECTIONS = [
   ['overview','Обзор'],['map','Карта'],['trade','Торговля'],
-  ['prices','Цены'],['pharma','Лекарства'],['people','Люди и спрос'],['data','Данные']
+  ['prices','Цены'],['pharma','Лекарства'],['people','Люди и спрос'],
+  ['joint','Совмещённая'],['data','Данные']
 ];
 
 /* ---------- карта ---------- */
@@ -693,12 +743,14 @@ const joinP = (arr, close) => arr.length ? arr.join(close ? 'Z ' : ' ') + (close
 
 function mapSvg(opts){
   const o = Object.assign({h:520, id:'map', base:true, build:true, traffic:false, sales:false,
-                           objects:true, events:true, labels:true, streetnames:true, controls:false}, opts||{});
+                           objects:true, events:true, labels:true, streetnames:true, controls:false,
+                           presence:false, silence:false, drug:false}, opts||{});
   const b = D.boundary, L = G.lines;
   const off = (k, on) => on ? '' : ' off-' + k;
   const cls = 'map' + off('base', o.base) + off('build', o.build) + off('traffic', o.traffic) +
               off('sales', o.sales) + off('objects', o.objects) + off('events', o.events) +
-              off('labels', o.labels);
+              off('labels', o.labels) + off('presence', o.presence) + off('silence', o.silence) +
+              off('drug', o.drug);
   let s = `<svg class="${cls}" id="${o.id}" viewBox="0 0 ${b.w} ${b.h}" style="max-height:${o.h}px;--k:1"
      role="img" aria-label="Карта федеральной территории Сириус: улицы, объекты и события недели">`;
   s += `<defs><clipPath id="${o.id}-clip"><path d="${b.path}"/></clipPath>
@@ -724,7 +776,7 @@ function mapSvg(opts){
   s += `<path class="dim" fill-rule="evenodd" d="M${-200} ${-200} H${b.w+200} V${b.h+200} H${-200} Z ${b.path}"/>`;
   // слой «Продажи» — тепло по торговым объектам
   s += `<g class="sales" clip-path="url(#${o.id}-clip)" filter="url(#${o.id}-heat)">`;
-  for (const ob of D.objects) {
+  for (const ob of fObjects()) {
     const v = objSales(ob);
     s += `<circle cx="${ob.x}" cy="${ob.y}" r="${(8 + v / 150).toFixed(1)}" fill="var(--accent)"
            fill-opacity="${Math.min(0.26, 0.06 + v / 22000).toFixed(3)}"/>`;
@@ -738,10 +790,35 @@ function mapSvg(opts){
            stroke-opacity="${(0.35 + 0.6 * t).toFixed(2)}" data-tip="${esc(trafficTip(p, trafficState.band))}"/>`;
   });
   s += `</g>`;
+  // слой «Присутствие» — люди по зонам из мобильных данных (синтетика, помечена)
+  s += `<g class="presence" clip-path="url(#${o.id}-clip)">`;
+  D.zones.forEach((z, i) => {
+    const m = D.mobile.byZone[i]; if (!m) return;
+    const r = 24 + m.people / 230;
+    s += `<circle cx="${z.mx}" cy="${z.my}" r="${r.toFixed(1)}"
+           data-tip="${esc(z.name + ' — ' + fmt(m.people) + ' человек в пике, гостей ' + m.guestShare + '%')}"/>`;
+    s += `<text class="plab" x="${z.mx}" y="${(z.my + 4).toFixed(1)}" text-anchor="middle">${fmt(m.people)}</text>`;
+  });
+  s += `</g>`;
+  // слой «Передача данных» — кто молчит и сколько
+  s += `<g class="silence" clip-path="url(#${o.id}-clip)">`;
+  for (const ob of fObjects()) {
+    if (!ob.silentDays) continue;
+    const bad = ob.silentDays > 13;
+    s += `<circle class="${bad ? 'bad' : 'warn'}" cx="${ob.x}" cy="${ob.y}" r="${bad ? 12 : 9}"
+           data-tip="${esc(ob.name + ' — молчит ' + ob.silentDays + ' дн.')}"/>`;
+  }
+  s += `</g>`;
+  // слой «Лекарство в аптеках» — есть ли выбранная позиция в остатке
+  s += `<g class="drugmap" clip-path="url(#${o.id}-clip)">`;
+  for (const ob of D.objects.filter(x => x.typeName === 'Аптека')) {
+    s += `<circle data-ph="${esc(ob.name + '|' + ob.zoneName)}" cx="${ob.x}" cy="${ob.y}" r="9"/>`;
+  }
+  s += `</g>`;
   s += `<path class="outline" d="${b.path}"/>`;
   // объекты
   s += `<g class="objects">`;
-  for (const ob of D.objects) {
+  for (const ob of fObjects()) {
     const r = ob.type === 'pharmacy' ? 5.2 : 4.2;
     s += `<circle class="obj${ob.type === 'pharmacy' ? ' ph' : ''}" cx="${ob.x}" cy="${ob.y}" r="${r}" fill="${TYPEC[ob.type]}"
            fill-opacity="${ob.silentDays > 13 ? .3 : .95}" data-obj="${ob.id}"/>`;
@@ -893,9 +970,10 @@ function bindMap(wrapId){
 function silentLine(){
   const ev = silentEvent();
   if (!ev) return '';
-  const total = D.objects.length, live = total - ev.silent;
+  const OBJ = fObjects();
+  const total = OBJ.length, dead = OBJ.filter(o => o.silentDays > 13).length, live = total - dead;
   return `<span class="silent"><button type="button" class="silent-link" data-ev="${ev.id}"
-      >передают ${live} объекта из ${total}</button>${h('B','Объектов на территории ' + total + ' (ГИС МТ), из них ' + ev.silent + ' не передавали операций больше двух недель. Вычитание наше. Пока они молчат, цены, запасы и обороты на остальных экранах посчитаны по неполной передаче. Нажмите — откроется событие с поручением.')}</span>`;
+      >передают ${plural(live,'объект','объекта','объектов')} из ${total}</button>${h('B','Объектов на территории ' + total + ' (ГИС МТ), из них ' + ev.silent + ' не передавали операций больше двух недель. Вычитание наше. Пока они молчат, цены, запасы и обороты на остальных экранах посчитаны по неполной передаче. Нажмите — откроется событие с поручением.')}</span>`;
 }
 
 function stateLine(){
@@ -904,7 +982,8 @@ function stateLine(){
     <span>ГИС МТ: данные ${D.meta.gismt}</span>
     <span>МДЛП: данные ${D.meta.mdlp}</span>
     <span>сезон: ${D.meta.season}</span>
-    <span>показано ${feedEvents().length} событий из ${D.meta.eventsTotal}</span>
+    <span>показано ${feedEvents().length} событий из ${D.meta.eventsTotal}${F.zone ? ' · зона «' + esc(F.zone) + '»' : ''}</span>
+    ${F.period !== 1 ? `<span>период: ${pLab()}</span>` : ''}
     ${silentLine()}
   </div>`;
 }
@@ -936,7 +1015,8 @@ const HELD = {'Третья неделя':3, 'Вторая неделя':2};
 
 /* Молчание объектов — не инцидент рынка, а состояние прибора: оно живёт
    в строке состояния, а не в ленте событий. */
-const feedEvents = () => D.events.filter(e => e.theme !== 'data');
+const feedEvents = () => D.events.filter(e => e.theme !== 'data')
+  .filter(e => !F.zone || (e.zone || '').includes(F.zone) || (e.zone || '').includes('Вся территория'));
 const silentEvent = () => D.events.find(e => e.theme === 'data');
 const HELD_RU = {'Третья неделя':'третью неделю', 'Вторая неделя':'вторую неделю'};
 
@@ -997,8 +1077,21 @@ function sparkline(vals){
 }
 
 function screenOverview(){
-  const silent = D.objects.filter(o => o.silentDays > 13).length;
+  const OBJ = fObjects(), nObj = OBJ.length;
+  const silent = OBJ.filter(o => o.silentDays > 13).length;
   const water = D.skus[0];
+  const revTrend = D.weeks.map((_, i) => OBJ.reduce((a, o) => a + o.rev[i], 0));
+  const revW = pSum(revTrend), revPrev = pPrev(revTrend);
+  const revChg = revPrev ? (revW/revPrev - 1) * 100 : 0;
+  const pieces = D.cats.reduce((a, c) => a + pSum(c.trend), 0);
+  const byType = {};
+  OBJ.forEach(o => { byType[o.typeName] = (byType[o.typeName] || 0) + 1; });
+  const nPh = F.type && F.type !== 'Аптека' ? (byType['Аптека'] || 0)
+            : fOn() ? (byType['Аптека'] || 0) : D.pharmacyCount;
+  const days = D.skus.map(k => Math.round(k.weeksOfStock * 7)).sort((a, b) => a - b);
+  const mid = Math.floor(days.length / 2);
+  const medDays = days.length % 2 ? days[mid] : Math.round((days[mid-1] + days[mid]) / 2);
+  const thin = days.filter(d => d < 7).length;
   return stateLine() + `
   <div class="overview">
     <section class="panel">
@@ -1011,7 +1104,7 @@ function screenOverview(){
     <section class="panel">
       <header>
         <h2>Территория</h2>
-        <span class="sub">${D.objects.length} торговых объектов · ${D.pharmacyCount} аптек · кольцами отмечены события</span>
+        <span class="sub">${fOn() ? `в выборке ${plural(nObj,'объект','объекта','объектов')} из ${D.objects.length}` : `${nObj} объектов`}: ${plural(byType['Магазин']||0,'магазин','магазина','магазинов')} · ${byType['Общественное питание']||0} общепит · ${plural(nPh,'аптека','аптеки','аптек')} · ${byType['НТО']||0} НТО · кольцами отмечены события</span>
       </header>
       <div class="mapwrap" id="minimap">${mapSvg({h:470, id:'map-small', streetnames:false, build:true})}</div>
       <div class="legend">
@@ -1024,23 +1117,39 @@ function screenOverview(){
     </section>
   </div>
 
+  <div class="tiles four">
+    <div class="tile"><span class="lab">Товарооборот ${pLab()}${h('A','Сумма выбытий объектов выборки за выбранный период, из ГИС МТ. Рядом — изменение к такому же предыдущему периоду и кривая по тринадцати неделям. В этом макете выручка выдумана; в бою это сложение операций, без единого нашего допущения.')}</span>
+      <div class="val">${(revW/1000).toFixed(1).replace('.',',')}<span>млн ₽</span></div>
+      <div class="tnote">${revChg >= 0 ? '+' : '−'}${Math.abs(revChg).toFixed(1).replace('.',',')}% ${pBack()}</div>
+      ${sparkline(revTrend)}</div>
+    <div class="tile"><span class="lab">Продано упаковок ${pLab()}${h('A','Тот же товарооборот в натуральном выражении: сколько потребительских упаковок выбыло за выбранный период по пяти прослеживаемым категориям. Упаковка, а не литр и не рубль, — единица, в которой ГИС МТ считает выбытие. По зоне и типу объекта не делится: в демонстрационных данных категории заданы по территории целиком.')}</span>
+      <div class="val">${fmt(pieces)}<span>упаковок</span></div>
+      <div class="tnote">${fOn() ? 'по всей территории — по объектам не делится' : 'пять категорий прослеживаемости'}</div></div>
+    <div class="tile"><span class="lab">Уникальных SKU${h('A','Сколько различных GTIN встретилось в операциях территории. В макете каталог демонстрационный — двенадцать позиций; в бою это число считается из выгрузки и меняется каждую неделю. Фильтр по зоне и типу к нему не применяется: связи товара с объектом в демонстрационных данных нет.')}</span>
+      <div class="val">${D.skus.length}<span>GTIN в обороте</span></div>
+      <div class="tnote">${fOn() ? 'каталог целиком — фильтр не применяется' : 'демонстрационный каталог'}</div></div>
+    <div class="tile"><span class="lab">Обеспеченность запасом${h('B','Остаток делится на среднюю недельную продажу за тринадцать недель и переводится в дни. Величина наша, не из источника: при редких продажах она скачет, поэтому читать её надо вместе с остатком. Показана медиана по каталогу.')}</span>
+      <div class="val">${medDays}<span>дней, медиана</span></div>
+      <div class="tnote">${fOn() ? 'каталог целиком · ' : ''}${plural(thin,'товар','товара','товаров')} из ${D.skus.length} — меньше недели</div></div>
+  </div>
+
   <div class="tiles">
     <div class="tile"><span class="lab"><span class="dot" style="background:var(--high)"></span>Цена выше краевой${h('B','Средневзвешенная цена за потребительскую упаковку на территории делится на такую же цену по Краснодарскому краю, минус единица. Обе цены — наш расчёт из чеков ОФД (класс A). Порог внимания задаём мы: отклонение держится третью неделю подряд.')}</span>
       <div class="val lv-high">+${water.dev}<span>%</span></div>
-      <div class="tnote">вода 0,5 л · третья неделя подряд</div>
+      <div class="tnote">вода 0,5 л · третья неделя подряд${fOn() ? ' · территория целиком' : ''}</div>
       ${sparkline(water.prices['Сириус'])}</div>
     <div class="tile"><span class="lab"><span class="dot" style="background:var(--critical)"></span>Минимальный ассортимент${h('A','Позиции перечня минимального ассортимента, которых нет ни в одной аптеке территории. Отпуск и остатки — из МДЛП, как есть. Экран только считает аптеки с нулём: ни одного нашего допущения в этой цифре нет.')}</span>
       <div class="val lv-critical">1<span>позиция не обеспечена</span></div>
-      <div class="tnote">азитромицин — 0 аптек из ${D.pharmacyCount}</div></div>
+      <div class="tnote">азитромицин — 0 аптек из ${D.pharmacyCount}${fOn() ? ' (аптеки территории целиком)' : ''}</div></div>
     <div class="tile"><span class="lab"><span class="dot" style="background:var(--medium)"></span>Качество данных${h('B','Доля объектов, от которых за последние 14 дней не пришло ни одной передачи. Факт молчания — класс A. Порог «две недели» и порог тревоги 5 % выбрали мы: это предмет согласования с администрацией, а не свойство данных.')}</span>
-      <div class="val lv-medium">${(silent/D.objects.length*100).toFixed(1)}<span>% молчат</span></div>
-      <div class="tnote">${plural(silent,'объект','объекта','объектов')} из ${D.objects.length}, порог 5%</div></div>
+      <div class="val lv-medium">${nObj ? (silent/nObj*100).toFixed(1).replace('.',',') : '0,0'}<span>% молчат</span></div>
+      <div class="tnote">${plural(silent,'объект','объекта','объектов')} из ${nObj}, порог 5%</div></div>
   </div>
 
-  <div class="sec-h"><h2>Категории за неделю${h('B','Пять товарных категорий, по которым идёт прослеживаемость. Упаковки и объём — сложение выбытий из ГИС МТ. Средняя цена — взвешенная по количеству, не среднее арифметическое по ценникам. «К краю» — сравнение с Краснодарским краем за ту же неделю.')}</h2>
-    <span class="sub">цена — средневзвешенная за потребительскую упаковку</span></div>
+  <div class="sec-h"><h2>Категории ${pLab()}${h('B','Пять товарных категорий, по которым идёт прослеживаемость. Упаковки — сложение выбытий из ГИС МТ за выбранный период. Объём, средняя цена и число точек продаж остаются недельными: ряда по неделям у них в демонстрационных данных нет. Средняя цена — взвешенная по количеству, не среднее арифметическое по ценникам. «К краю» — сравнение с Краснодарским краем.')}</h2>
+    <span class="sub">цена — средневзвешенная за потребительскую упаковку${F.period !== 1 ? ' · объём, цена и точки продаж — за последнюю неделю' : ''}${fOn() ? ' · по зоне и типу не делится' : ''}</span></div>
   <div class="tablewrap cards"><table id="ctab" class="rsp">
-    <thead><tr><th>Категория</th><th class="num">Упаковок</th>
+    <thead><tr><th>Категория</th><th class="num">Упаковок ${pLab()}</th>
       <th class="num">Объём${h('B','Упаковки, переведённые в литры или килограммы по фасовке из карточки товара. Нужен, потому что «упаковка» у воды 0,5 л и у воды 5 л — разные вещи.')}</th>
       <th class="num">Средняя цена${h('B','Взвешенная по количеству: сумма денег делится на сумму упаковок. Это не среднее по ценникам — редкий дорогой товар не поднимает её.')}</th>
       <th class="num">Точек продаж</th>
@@ -1052,16 +1161,17 @@ const catState = {open:null};
 
 function renderCats(){
   const tb = document.querySelector('#ctab tbody'); if (!tb) return;
-  const maxP = Math.max(...D.cats.map(c => c.pieces));
+  const maxP = Math.max(...D.cats.map(c => pSum(c.trend)));
   tb.innerHTML = D.cats.map((c,i) => {
     const open = catState.open === i;
+    const cp = pSum(c.trend);
     const main = `<tr class="row${open ? ' sel' : ''}" data-cat="${i}">
       <td>${esc(c.cat)}</td>
-      <td class="num">${fmt(c.pieces)}
-        <span class="cellbar"><i style="width:${(c.pieces/maxP*100).toFixed(1)}%"></i></span></td>
+      <td class="num">${fmt(cp)}
+        <span class="cellbar"><i style="width:${(cp/maxP*100).toFixed(1).replace('.',',')}%"></i></span></td>
       <td class="num">${fmt(Math.round(c.volume))}</td>
       <td class="num">${money(c.avgPrice)}</td><td class="num">${c.points}</td>
-      <td class="num ${c.dev > 3 ? 'lv-high' : ''}">${c.dev > 0 ? '+' : ''}${c.dev}%</td></tr>`;
+      <td class="num ${c.dev > 3 ? 'lv-high' : ''}">${c.dev > 0 ? '+' : ''}${dec(c.dev)}%</td></tr>`;
     if (!open) return main;
     const skus = D.skus.filter(s => s.cat === c.cat);
     const d0 = c.trend[0], d1 = c.trend[c.trend.length-1];
@@ -1073,14 +1183,14 @@ function renderCats(){
       <dl><dt>Товаров в категории</dt><dd>${skus.length}</dd>
         <dt>Точек продаж</dt><dd>${c.points} из ${D.objects.length}</dd>
         <dt>Средняя цена</dt><dd>${money(c.avgPrice)}</dd>
-        <dt>К краевой цене</dt><dd class="${c.dev > 3 ? 'lv-high' : ''}">${c.dev > 0 ? '+' : ''}${c.dev}%</dd></dl>
+        <dt>К краевой цене</dt><dd class="${c.dev > 3 ? 'lv-high' : ''}">${c.dev > 0 ? '+' : ''}${dec(c.dev)}%</dd></dl>
       </div>
       ${skus.length ? `<table style="min-width:0;margin:4px 0 10px"><thead><tr><th>Товар</th><th>Производитель</th>
         <th class="num">Цена в Сириусе</th><th class="num">К краю</th></tr></thead><tbody>
         ${skus.map(s => `<tr><td><span class="linkish" data-gosku="${D.skus.indexOf(s)}">${esc(s.name)}</span></td>
           <td>${esc(s.brand)}</td>
           <td class="num">${money(s.prices['Сириус'][s.prices['Сириус'].length-1])}</td>
-          <td class="num ${s.dev > 5 ? 'lv-critical' : s.dev > 2 ? 'lv-high' : ''}">${s.dev > 0 ? '+' : ''}${s.dev}%</td></tr>`).join('')}
+          <td class="num ${s.dev > 5 ? 'lv-critical' : s.dev > 2 ? 'lv-high' : ''}">${s.dev > 0 ? '+' : ''}${dec(s.dev)}%</td></tr>`).join('')}
         </tbody></table>` : ''}</td></tr>`;
   }).join('');
 }
@@ -1096,7 +1206,24 @@ function screenMap(){
       <button class="pill" aria-pressed="false" data-layer="sales" type="button">Продажи</button>
       <button class="pill" aria-pressed="true" data-layer="objects" type="button">Торговые объекты</button>
       <button class="pill" aria-pressed="true" data-layer="events" type="button">События недели</button>
+      <button class="pill" aria-pressed="false" data-layer="presence" type="button">Присутствие</button>
+      <button class="pill" aria-pressed="false" data-layer="silence" type="button">Передача данных</button>
+      <button class="pill" aria-pressed="false" data-layer="drug" type="button">Лекарство в аптеках</button>
       <button class="pill" aria-pressed="true" data-layer="labels" type="button">Подписи</button>
+    </div>
+    <div class="layers" role="group" aria-label="Позиция для слоя «Лекарство в аптеках»">
+      <span class="tlab">Позиция:${h('A','Зелёная точка — аптека, у которой позиция есть в остатке по МДЛП, красная — у которой нет. Аптека сопоставляется с держателем остатка по названию и зоне: две аптеки одной сети в одной зоне в демонстрационных данных неразличимы и показаны одинаково.')}</span>
+      <select id="mdrug" aria-label="Препарат для слоя карты">${D.drugs.map((d,i) =>
+        `<option value="${i}"${i === mapState.drug ? ' selected' : ''}>${esc(d.mnn)}</option>`).join('')}</select>
+      <span class="tlab tnote" id="mdrugnote"></span>
+    </div>
+    <div class="msearch">
+      <input id="msearch" type="search" placeholder="Найти объект на карте: название или ИНН"
+        aria-label="Поиск объекта на карте" list="mslist" autocomplete="off">
+      <datalist id="mslist">${D.objects.map(o2 =>
+        `<option value="${esc(o2.name + ' · ' + o2.inn)}"></option>`).join('')}</datalist>
+      <button class="pill" type="button" id="msgo">Показать</button>
+      <span class="mnote" id="msnote">Карта приблизится к объекту и откроет его карточку.</span>
     </div>
     <div class="layers tband" id="tband" role="group" aria-label="Время суток для слоя трафика">
       <span class="tlab">Трафик:${h('C','Загрузка не случайна. Её собирают четыре слагаемых: класс улицы, близость к морю, расстояние до точки притяжения (Олимпийский парк, Сириус-центр, бухта, гостиницы) и сумма недельной выручки торговых объектов в радиусе 120 метров. Дальше всё умножается на профиль времени суток. 100 % — самый загруженный участок вечернего часа пик. Наведите курсор на улицу: в подсказке написано, что именно её нагрело.')}</span>
@@ -1120,7 +1247,7 @@ function screenMap(){
     <thead><tr><th>Зона</th><th class="num">Объектов</th><th class="num">Аптек</th>
       <th class="num">Молчат</th><th class="num">Людей в пике</th></tr></thead>
     <tbody>${D.zones.map((z,i) => {
-      const inz = D.objects.filter(o => o.zone === z.id);
+      const inz = fObjects().filter(o => o.zone === z.id);
       return `<tr><td>${esc(z.name)}</td><td class="num">${inz.length}</td>
         <td class="num">${inz.filter(o => o.type === 'pharmacy').length}</td>
         <td class="num">${inz.filter(o => o.silentDays > 13).length}</td>
@@ -1153,9 +1280,10 @@ function labelCells(){
 }
 
 function tradeVerdict(){
-  const n = D.objects.length;
-  const dead = D.objects.filter(o => o.silentDays > 13).length;
-  const late = D.objects.filter(o => o.silentDays > 0 && o.silentDays <= 13).length;
+  const OBJ = fObjects();
+  const n = OBJ.length;
+  const dead = OBJ.filter(o => o.silentDays > 13).length;
+  const late = OBJ.filter(o => o.silentDays > 0 && o.silentDays <= 13).length;
   const share = (dead / n * 100).toFixed(1);
   const tail = dead
     ? `${plural(dead,'объект','объекта','объектов')} из ${n} не ${dead === 1 ? 'передаёт' : 'передают'} сведения дольше двух недель — ${share}% при пороге 5%`
@@ -1173,7 +1301,7 @@ function pricesVerdict(){
   const tail = hot.length
     ? `${plural(hot.length,'товар','товара','товаров')} из ${D.skus.length} ${hot.length === 1 ? 'стоит' : 'стоят'} дороже, чем в крае, больше чем на 5%`
     : `ни один из ${D.skus.length} товаров не дороже краевой цены больше чем на 5%`;
-  const sub = `Сильнее всего — ${esc(worst.name)}: ${worst.dev > 0 ? '+' : ''}${worst.dev}% к краю.`
+  const sub = `Сильнее всего — ${esc(worst.name)}: ${worst.dev > 0 ? '+' : ''}${dec(worst.dev)}% к краю.`
     + (warm.length ? ` Ещё ${plural(warm.length,'товар','товара','товаров')} — от 2 до 5%.` : '');
   return tabVerdict(hot.length ? 'high' : warm.length ? 'medium' : 'normal',
     hot.length || warm.length ? 'Есть на что посмотреть' : 'Цены близки к краевым', tail, 'B',
@@ -1183,6 +1311,17 @@ function pricesVerdict(){
 
 /* Порядок строк «Лекарств»: сначала то, ради чего экран существует. */
 const drugSev = d => d.pharmacies === 0 ? 0 : (d.jnvlp && d.over > 0) ? 1 : d.pharmacies < 3 ? 2 : 3;
+
+/* Аптеки выборки и держатели остатка внутри неё. Зона у держателя в МДЛП есть,
+   поэтому зональный разрез здесь честный — в отличие от отпуска и цен,
+   которые заданы по территории целиком. */
+const phScope = () => D.objects.filter(o => o.typeName === 'Аптека' && (!F.zone || o.zoneName === F.zone));
+/* Зона применяется к лекарствам, только если в ней есть аптеки: иначе разрез пуст
+   не по сути дела, а по вине фильтра, и экран остаётся территориальным. */
+const phZone = () => (F.zone && phScope().length) ? F.zone : '';
+const phTotal = () => phZone() ? phScope().length : D.pharmacyCount;
+const drugHold = d => phZone() ? d.holders.filter(x => x.zone === phZone()) : d.holders;
+const drugCount = d => phZone() ? drugHold(d).length : d.pharmacies;
 function pharmaVerdict(){
   const none = D.drugs.filter(d => drugSev(d) === 0), over = D.drugs.filter(d => drugSev(d) === 1),
         few = D.drugs.filter(d => d.pharmacies > 0 && d.pharmacies < 3);
@@ -1211,10 +1350,6 @@ function screenTrade(){
   <div id="tab-obj">
     <div class="ctrls">
       <input type="search" id="tsearch" placeholder="Поиск по названию или ИНН" aria-label="Поиск объекта">
-      <select id="tftype" aria-label="Тип объекта"><option value="">Все типы</option>
-        ${[...new Set(D.objects.map(o => o.typeName))].map(t => `<option>${esc(t)}</option>`).join('')}</select>
-      <select id="tfzone" aria-label="Зона"><option value="">Все зоны</option>
-        ${D.zones.map(z => `<option>${esc(z.name)}</option>`).join('')}</select>
       <select id="tfstate" aria-label="Передача данных"><option value="">Любое состояние</option>
         <option value="ok">передаёт в срок</option><option value="late">молчит до двух недель</option>
         <option value="dead">молчит больше двух недель</option></select>
@@ -1226,7 +1361,7 @@ function screenTrade(){
         <th class="sortable" data-sort="typeName" data-hs>Тип</th>
         <th class="sortable" data-sort="zoneName" data-hs>Зона</th>
         <th class="sortable num" data-sort="sku" data-hs>Позиций</th>
-        <th class="sortable num" data-sort="revWeek" data-dir="desc">Продажи, тыс. ₽</th>
+        <th class="sortable num" data-sort="revWeek" data-dir="desc">Продажи ${pLab()}, тыс. ₽</th>
         <th class="sortable" data-sort="silentDays">Передача данных</th></tr></thead>
       <tbody></tbody></table></div></div>
   </div>
@@ -1244,10 +1379,12 @@ function screenTrade(){
   <div id="tab-stock" class="hidden">
     <div class="tablewrap cards"><table class="rsp">
       <thead><tr><th>Товар</th><th class="num">Остаток</th>
-      <th class="num">Недель запаса${h('B','Остаток делится на среднюю недельную продажу за 13 недель. Величина наша: при редких продажах она скачет, поэтому читать её надо вместе с остатком, а не отдельно.')}</th><th>Состояние</th></tr></thead>
+      <th class="num">Дней запаса${h('B','Остаток делится на среднюю дневную продажу за 13 недель. В промпте обеспеченность требуется именно в днях; недели оставлены рядом, потому что продажи приходят недельными срезами. Величина наша: при редких продажах она скачет, поэтому читать её надо вместе с остатком.')}</th>
+      <th class="num" data-hs>Недель запаса</th><th>Состояние</th></tr></thead>
       <tbody>${D.skus.map(s => `<tr>
         <td>${esc(s.name)}</td><td class="num">${fmt(s.stock)}</td>
-        <td class="num">${s.weeksOfStock}</td>
+        <td class="num">${Math.round(s.weeksOfStock * 7)}</td>
+        <td class="num" data-hs>${s.weeksOfStock}</td>
         <td>${s.weeksOfStock < 1 ? '<span class="chip on bg-high">ниже недели</span>'
           : s.weeksOfStock > 5 ? '<span class="chip on bg-normal">затоварено</span>'
           : '<span class="chip">норма</span>'}</td></tr>`).join('')}
@@ -1257,7 +1394,7 @@ function screenTrade(){
 }
 
 /* ---------- таблица объектов: поиск, фильтры, сортировка ---------- */
-const tradeState = {q:'', type:'', zone:'', state:'', sort:'revWeek', dir:-1, open:null};
+const tradeState = {q:'', state:'', sort:'revWeek', dir:-1, open:null};
 
 function stateCell(o){
   return o.silentDays === 0
@@ -1265,18 +1402,19 @@ function stateCell(o){
     : `<span class="dot" style="background:${o.silentDays > 13 ? 'var(--critical)' : 'var(--medium)'}"></span>молчит ${o.silentDays} дн.`;
 }
 
+const objRev = o => pSum(o.rev);
+
 function tradeRows(){
   const q = tradeState.q.trim().toLowerCase();
-  return D.objects.filter(o => {
+  return fObjects().filter(o => {
     if (q && !(o.name.toLowerCase().includes(q) || o.inn.includes(q))) return false;
-    if (tradeState.type && o.typeName !== tradeState.type) return false;
-    if (tradeState.zone && o.zoneName !== tradeState.zone) return false;
     if (tradeState.state === 'ok' && o.silentDays !== 0) return false;
     if (tradeState.state === 'late' && !(o.silentDays > 0 && o.silentDays <= 13)) return false;
     if (tradeState.state === 'dead' && o.silentDays <= 13) return false;
     return true;
   }).sort((a,b) => {
-    const k = tradeState.sort, va = a[k], vb = b[k];
+    const k = tradeState.sort;
+    const va = k === 'revWeek' ? objRev(a) : a[k], vb = k === 'revWeek' ? objRev(b) : b[k];
     const c = typeof va === 'string' ? va.localeCompare(vb, 'ru') : va - vb;
     return c * tradeState.dir;
   });
@@ -1285,16 +1423,16 @@ function tradeRows(){
 function renderTrade(){
   const tb = document.querySelector('#tobj tbody'); if (!tb) return;
   const rows = tradeRows();
-  const maxRev = Math.max(1, ...D.objects.map(o => o.revWeek));
+  const maxRev = Math.max(1, ...fObjects().map(objRev));
   const maxSku = Math.max(1, ...D.objects.map(o => o.sku));
   tb.innerHTML = rows.map(o => {
     const open = tradeState.open === o.id;
     const main = `<tr class="row${open ? ' sel' : ''}" data-row="${o.id}" tabindex="0" aria-expanded="${open}">
       <td>${esc(o.name)}<div class="sub2">ИНН ${esc(o.inn)}</div><div class="sub2 only-s">${esc(o.typeName)} · ${esc(o.zoneName)}</div></td>
       <td>${esc(o.typeName)}</td><td>${esc(o.zoneName)}</td>
-      <td class="num">${fmt(o.sku)}<span class="cellbar"><i style="width:${(o.sku/maxSku*100).toFixed(1)}%"></i></span></td>
-      <td class="num">${o.revWeek > 0 ? fmt(Math.round(o.revWeek)) : '<span class="nd">нет операций</span>'}
-        <span class="cellbar${o.revWeek === 0 ? ' bad' : ''}"><i style="width:${(o.revWeek/maxRev*100).toFixed(1)}%"></i></span></td>
+      <td class="num">${fmt(o.sku)}<span class="cellbar"><i style="width:${(o.sku/maxSku*100).toFixed(1).replace('.',',')}%"></i></span></td>
+      <td class="num">${objRev(o) > 0 ? fmt(Math.round(objRev(o))) : '<span class="nd">нет операций</span>'}
+        <span class="cellbar${objRev(o) === 0 ? ' bad' : ''}"><i style="width:${(objRev(o)/maxRev*100).toFixed(1).replace('.',',')}%"></i></span></td>
       <td>${stateCell(o)}</td></tr>`;
     if (!open) return main;
     const weeks = o.rev, peak = Math.max(...weeks);
@@ -1313,9 +1451,14 @@ function renderTrade(){
     </div></td></tr>`;
   }).join('') || `<tr><td colspan="6"><div class="empty">Ничего не нашлось. Снимите фильтр или измените запрос.</div></td></tr>`;
   const c = document.getElementById('tcount');
-  if (c) c.textContent = rows.length === D.objects.length
-    ? `все ${D.objects.length} объектов`
-    : `${rows.length} из ${D.objects.length} объектов`;
+  const inScope = fObjects().length;
+  if (c) c.textContent = fOn()
+    ? (rows.length === inScope
+        ? `вся выборка: ${inScope} из ${D.objects.length} объектов`
+        : `${rows.length} из ${inScope} в выборке · всего ${D.objects.length}`)
+    : (rows.length === D.objects.length
+        ? `все ${D.objects.length} объектов`
+        : `${rows.length} из ${D.objects.length} объектов`);
   labelCells();
   document.querySelectorAll('#tobj th.sortable').forEach(th => {
     if (th.dataset.sort === tradeState.sort) th.dataset.dir = tradeState.dir > 0 ? 'asc' : 'desc';
@@ -1328,7 +1471,7 @@ function bindTrade(){
   const q = document.getElementById('tsearch');
   q.value = tradeState.q;
   q.addEventListener('input', () => { tradeState.q = q.value; tradeState.open = null; renderTrade(); });
-  [['tftype','type'],['tfzone','zone'],['tfstate','state']].forEach(([id,key]) => {
+  [['tfstate','state']].forEach(([id,key]) => {
     const el = document.getElementById(id);
     el.value = tradeState[key];
     el.addEventListener('change', () => { tradeState[key] = el.value; tradeState.open = null; renderTrade(); });
@@ -1423,22 +1566,61 @@ function bindPriceChart(){
     const sir = sku.prices['Сириус'][i], kr = sku.prices['Краснодарский край'][i];
     read.innerHTML = `<span><i>${esc(D.weeks[i])}</i></span>` + D.terr.map((t,ti) =>
       `<span><i style="color:${colors[ti]}">■</i> ${esc(t)} — <b>${money(sku.prices[t][i])}</b></span>`).join('') +
-      `<span><i>к краю</i> <b class="${sir/kr-1 > .05 ? 'lv-critical' : ''}">${sir >= kr ? '+' : ''}${((sir/kr-1)*100).toFixed(1)}%</b></span>`;
+      `<span><i>к краю</i> <b class="${sir/kr-1 > .05 ? 'lv-critical' : ''}">${sir >= kr ? '+' : ''}${((sir/kr-1)*100).toFixed(1).replace('.',',')}%</b></span>`;
   });
   svg.addEventListener('pointerleave', () => { svg.classList.remove('on'); read.innerHTML = base; });
 }
 
 const priceState = {sku:0};
 
+/* Карточка товара: всё, что про него знает демонстрационный набор, в одном месте,
+   и отдельной строкой — чего в нём нет. Средние считаются за выбранный период. */
+function skuCard(sku){
+  const last = t => sku.prices[t][sku.prices[t].length - 1];
+  const avg = t => pSum(sku.prices[t]) / F.period;
+  const sir = avg('Сириус'), kr = avg('Краснодарский край');
+  const diff = sir - kr, devP = (sir / kr - 1) * 100;
+  const bar = (v, max, cls) => `<span class="cellbar ${cls || ''}"><i style="width:${
+    (max ? Math.min(100, v / max * 100) : 0).toFixed(1).replace('.',',')}%"></i></span>`;
+  const maxPieces = Math.max(...D.skus.map(x => x.pieces));
+  const maxPoints = D.objects.length;
+  return `<div class="panel skucard"><header><h2>Карточка товара${h('A','Всё, что о товаре есть в наборе: GTIN, бренд, фасовка, цены по четырём территориям, проданные упаковки, число точек и расчётный остаток. Цены и количества — из источника (класс A), средние за период и отклонение в рублях — наш расчёт (класс B).')}</h2>
+    <span class="sub">${esc(sku.name)} · GTIN ${sku.gtin}</span></header>
+    <div class="body">
+      <dl class="fct"><dt>Категория и бренд</dt>
+        <dd style="font-size:15px">${esc(sku.cat)}<div class="sub2">${esc(sku.brand)} · ${dec(sku.size)} ${esc(sku.unit)}</div></dd></dl>
+      <dl class="fct"><dt>Цена в Сириусе, ${pLab()}</dt>
+        <dd>${money(sir)}<div class="sub2">последняя неделя — ${money(last('Сириус'))}</div></dd></dl>
+      <dl class="fct"><dt>Разница с краем</dt>
+        <dd class="${devP > 5 ? 'lv-critical' : devP > 2 ? 'lv-high' : ''}">${diff > 0 ? '+' : '−'}${money(Math.abs(diff))}
+          <span class="u">${devP > 0 ? '+' : '−'}${Math.abs(devP).toFixed(1).replace('.',',')}%</span>
+          <div class="sub2">край ${money(kr)} · ЮФО ${money(avg('ЮФО'))} · Россия ${money(avg('Россия'))}</div></dd></dl>
+      <dl class="fct"><dt>Продано упаковок за неделю</dt>
+        <dd>${fmt(sku.pieces)}${bar(sku.pieces, maxPieces)}
+          <div class="sub2">объём ${fmt(sku.volume)} ${esc(sku.unit)}</div></dd></dl>
+      <dl class="fct"><dt>Точек продаж</dt>
+        <dd>${sku.points} <span class="u">из ${maxPoints}</span>${bar(sku.points, maxPoints)}</dd></dl>
+      <dl class="fct"><dt>Остаток и обеспеченность</dt>
+        <dd>${fmt(sku.stock)} <span class="u">упаковок</span>
+          <div class="sub2 ${sku.weeksOfStock < 1 ? 'lv-high' : ''}">${dec(sku.weeksOfStock)} недели запаса${
+            sku.weeksOfStock < 1 ? ' — меньше недели' : ''}</div></dd></dl>
+      <p class="gap tip">Чего в карточке нет и почему: продаж и остатков этого товара по неделям,
+        списка объектов, где он продаётся, и его цены по объектам — таких разрезов в
+        демонстрационном наборе не задано, а придумывать их мы не стали. По лекарствам разрез
+        до аптеки есть: он на экране «Лекарства» и слоем «Лекарство в аптеках» на карте.</p>
+    </div></div>`;
+}
+
 function screenPrices(){
   const sku = D.skus[priceState.sku];
   const maxDev = Math.max(...D.skus.map(s => Math.abs(s.dev)));
-  return `<div class="sec-h"><h2>Цены${h('B','Сравниваем среднюю цену одной потребительской упаковки: территория, Сочи, Краснодарский край, Россия. Исходные чеки — класс A. Взвешивание по количеству, приведение к упаковке и сопоставимому набору товаров — наш расчёт; именно он требует согласования методики.')}</h2>
+  return `<div class="sec-h"><h2>Цены${h('B','Сравниваем среднюю цену одной потребительской упаковки: территория, Краснодарский край, ЮФО, Россия. Исходные чеки — класс A. Взвешивание по количеству, приведение к упаковке и сопоставимому набору товаров — наш расчёт; именно он требует согласования методики.')}</h2>
     </div>
   ${pricesVerdict()}
   <div class="panel"><header><h2>${esc(sku.name)}</h2>
-    <span class="sub">GTIN ${sku.gtin} · недели 38–50 · отклонение от края ${sku.dev > 0 ? '+' : ''}${sku.dev}%</span></header>
+    <span class="sub">GTIN ${sku.gtin} · недели 38–50 · отклонение от края ${sku.dev > 0 ? '+' : ''}${dec(sku.dev)}%</span></header>
     <div class="body">${priceChart(sku)}</div></div>
+  ${skuCard(sku)}
   <div class="sec-h"><h2>Отклонение по товарам${h('B','Для каждого товара: наша цена, цена по краю и разница в процентах. Нажмите строку — график перестроится на этот товар. Товар сопоставляется по GTIN, поэтому сравниваются одинаковые упаковки, а не похожие названия.')}</h2>
     <span class="sub">красным — выше краевой цены больше чем на 5%</span></div>
   <div class="tablewrap cards"><table id="ptab" class="rsp">
@@ -1451,8 +1633,9 @@ function screenPrices(){
         <td>${esc(s.name)}<div class="sub2">${esc(s.cat)} · ${esc(s.brand)}</div></td>
         <td class="num">${money(l('Сириус'))}</td><td class="num">${money(l('Краснодарский край'))}</td>
         <td class="num">${money(l('ЮФО'))}</td><td class="num">${money(l('Россия'))}</td>
-        <td class="num ${s.dev > 5 ? 'lv-critical' : s.dev > 2 ? 'lv-high' : ''}">${s.dev > 0 ? '+' : ''}${s.dev}%
-          <span class="cellbar ${cls}"><i style="width:${(Math.abs(s.dev)/maxDev*100).toFixed(1)}%"></i></span></td></tr>`;
+        <td class="num ${s.dev > 5 ? 'lv-critical' : s.dev > 2 ? 'lv-high' : ''}">${s.dev > 0 ? '+' : ''}${dec(s.dev)}%
+          <div class="sub2">${l('Сириус') >= l('Краснодарский край') ? '+' : '−'}${money(Math.abs(l('Сириус') - l('Краснодарский край')))}</div>
+          <span class="cellbar ${cls}"><i style="width:${(Math.abs(s.dev)/maxDev*100).toFixed(1).replace('.',',')}%"></i></span></td></tr>`;
     }).join('')}</tbody></table></div>`;
 }
 
@@ -1460,14 +1643,19 @@ function screenPharma(){
   return `<div class="sec-h"><h2>Лекарства${h('A','Отпуск и остатки по МДЛП, как пришли. Считается только одно: в скольких аптеках позиция есть. Нажмите строку — раскроется разбивка по аптекам. Ноль у аптеки означает «позиция закончилась», а не «данных нет»: это разные состояния, и они показаны по-разному.')}</h2>
     </div>
   ${pharmaVerdict()}
+  ${F.type && F.type !== 'Аптека' ? `<p class="fnote">В выборке (тип «${esc(F.type)}») аптек нет, поэтому таблица показана по территории целиком: лекарства отпускают только аптеки.</p>` : ''}
   <p class="note">Своего надзорного полномочия у территории здесь нет. Поэтому действие по этим событиям — не поручение, а обращение в Росздравнадзор или минздрав края с готовой выгрузкой.</p>
   <div class="tablewrap cards"><table id="dtab" class="rsp">
     <thead><tr><th>МНН</th><th>Форма и дозировка</th>
-      <th class="num">Аптек из ${D.pharmacyCount}${h('A','В скольких аптеках территории позиция есть в остатке по МДЛП. Ноль означает, что препарата нет нигде — это и есть событие, ради которого экран существует.')}</th>
+      <th class="num">${phZone() ? 'Аптек зоны' : 'Аптек'} из ${phTotal()}${h('A', phZone()
+        ? 'В скольких аптеках выбранной зоны позиция есть в остатке по МДЛП. Зона держателя остатка приходит из источника. Ноль в зоне не значит «нет нигде» — рядом в скобках стоит число по всей территории.'
+        : 'В скольких аптеках территории позиция есть в остатке по МДЛП. Ноль означает, что препарата нет нигде — это и есть событие, ради которого экран существует.')}</th>
       <th class="num" data-hs>Отпущено за неделю</th><th class="num">Цена факт</th><th class="num">Предел ЖНВЛП</th><th>Состояние</th></tr></thead>
     <tbody></tbody></table></div>
   <p class="tip">Минимальный ассортимент — перечень, который аптека обязана иметь.
-    Ноль в колонке «аптек» значит, что позиции нет на всей территории.</p>`;
+    Ноль в колонке «аптек» значит, что позиции нет${phZone() ? ' в выбранной зоне' : ' на всей территории'}.
+    ${fOn() ? 'Отпуск за неделю, цена и предел ЖНВЛП заданы по территории целиком — по зонам разложено только наличие в аптеке. Вердикт наверху тоже по территории.'
+            : 'Отпуск за неделю, цена и предел ЖНВЛП — по территории целиком.'}</p>`;
 }
 
 const pharmaState = {open:null};
@@ -1479,9 +1667,10 @@ function renderPharma(){
     const main = `<tr class="row${open ? ' sel' : ''}" data-drug="${i}" tabindex="0" aria-expanded="${open}">
       <td>${esc(d.mnn)}${d.jnvlp ? '<div class="sub2">ЖНВЛП</div>' : ''}</td>
       <td>${esc(d.form)}</td>
-      <td class="num ${d.pharmacies === 0 ? 'lv-critical' : d.pharmacies < 3 ? 'lv-high' : ''}">${d.pharmacies}
-        <span class="cellbar ${d.pharmacies === 0 ? 'bad' : d.pharmacies < 3 ? 'warn' : ''}">
-          <i style="width:${(d.pharmacies/D.pharmacyCount*100).toFixed(1)}%"></i></span></td>
+      <td class="num ${drugCount(d) === 0 ? (phZone() && d.pharmacies ? 'lv-high' : 'lv-critical') : drugCount(d) < 3 ? 'lv-high' : ''}">${drugCount(d)}${
+        phZone() ? `<div class="sub2">на территории ${d.pharmacies}</div>` : ''}
+        <span class="cellbar ${drugCount(d) === 0 ? 'bad' : drugCount(d) < 3 ? 'warn' : ''}">
+          <i style="width:${(phTotal() ? drugCount(d)/phTotal()*100 : 0).toFixed(1).replace('.',',')}%"></i></span></td>
       <td class="num">${fmt(d.packs)}</td>
       <td class="num">${money(d.fact)}</td>
       <td class="num">${d.jnvlp ? money(d.limit) : '<span class="nd">не применимо</span>'}</td>
@@ -1489,16 +1678,21 @@ function renderPharma(){
         : d.jnvlp && d.over > 0 ? `<span class="chip on bg-critical">цена выше предела на ${d.over}%</span>`
         : '<span class="chip">в пределах</span>'}</td></tr>`;
     if (!open) return main;
-    const body = d.holders.length
+    const hold = drugHold(d);
+    const body = hold.length
       ? `<table style="min-width:0;margin:6px 0 10px"><thead><tr><th>Аптека</th>
            <th class="num">Отпущено</th><th class="num">Остаток</th></tr></thead>
-         <tbody>${d.holders.map(h => `<tr><td>${esc(h.name)}<div class="sub2">${esc(h.zone)}</div></td>
+         <tbody>${hold.map(h => `<tr><td>${esc(h.name)}<div class="sub2">${esc(h.zone)}</div></td>
            <td class="num">${fmt(h.packs)}</td>
            <td class="num ${h.stock === 0 ? 'lv-high' : ''}">${h.stock === 0 ? '0 — закончился' : fmt(h.stock)}</td></tr>`).join('')}
          </tbody></table>`
-      : `<p class="tip" style="margin:10px 0 14px;color:var(--text)">Ни в одной из ${D.pharmacyCount} аптек территории позиции нет.
-         ${fmt(d.packs)} упаковок отпущено до исчерпания, текущий остаток — ноль.
-         Действие по такому событию — обращение в Росздравнадзор, не поручение.</p>`;
+      : (phZone() && d.pharmacies
+        ? `<p class="tip" style="margin:10px 0 14px;color:var(--text)">В зоне «${esc(phZone())}» позиции нет ни в одной аптеке.
+           На остальной территории она есть в ${plural(d.pharmacies,'аптеке','аптеках','аптеках')} —
+           снимите фильтр по зоне, чтобы увидеть где.</p>`
+        : `<p class="tip" style="margin:10px 0 14px;color:var(--text)">Ни в одной из ${D.pharmacyCount} аптек территории позиции нет.
+           ${fmt(d.packs)} упаковок отпущено до исчерпания, текущий остаток — ноль.
+           Действие по такому событию — обращение в Росздравнадзор, не поручение.</p>`);
     return main + `<tr class="detail"><td colspan="7">${body}</td></tr>`;
   }).join('');
   labelCells();
@@ -1538,7 +1732,7 @@ function screenPeople(){
       return [...D.mobile.byZone].sort((a,b) => b.people - a.people).map(z => `
         <tr><td>${esc(z.zone)}</td>
           <td class="num">${fmt(z.people)}
-            <span class="cellbar"><i style="width:${(z.people/mz*100).toFixed(1)}%"></i></span></td>
+            <span class="cellbar"><i style="width:${(z.people/mz*100).toFixed(1).replace('.',',')}%"></i></span></td>
           <td class="num">${z.guestShare}%
             <span class="cellbar ${z.guestShare >= 55 ? 'warn' : ''}"><i style="width:${z.guestShare}%"></i></span></td>
           <td>${z.guestShare >= 55 ? 'в основном гости' : z.guestShare <= 35 ? 'в основном жители' : 'жители и гости поровну'}</td></tr>`).join('');
@@ -1554,7 +1748,7 @@ function renderHours(){
   const row = peopleState.day === 'work' ? m.byHour : m.byHourWeekend;
   const max = Math.max(...row), pk = row.indexOf(max);
   box.innerHTML = row.map((v,h) => `<i class="${h === pk ? 'pk' : ''}" data-h="${h}"
-    style="height:${(v/max*100).toFixed(1)}%"></i>`).join('');
+    style="height:${(v/max*100).toFixed(1).replace('.',',')}%"></i>`).join('');
   const ttl = document.getElementById('dayttl');
   if (ttl) ttl.textContent = peopleState.day === 'work' ? 'Будний день' : 'Выходной день';
   const pv = document.getElementById('peakval'), pn = document.getElementById('peaknote');
@@ -1674,22 +1868,163 @@ function screenData(){
     данные о присутствии, меняются входы, а не экран.</p>`;
 }
 
+/* ---------- сквозной фильтр: зона, тип объекта, период ----------
+   Применяется там, где у величины есть разрез по объектам или по неделям.
+   Где такого разреза в демонстрационных данных нет (цены, лекарства, мобильные
+   данные), фильтр не применяется — и экран об этом прямо говорит. */
+const F = {zone:'', type:'', period:1};
+const PERIODS = [[1,'неделя'],[4,'4 недели'],[13,'13 недель']];
+const fOn = () => !!(F.zone || F.type);
+const fObjects = () => D.objects.filter(o =>
+  (!F.zone || o.zoneName === F.zone) && (!F.type || o.typeName === F.type));
+const pSum = a => a.slice(-F.period).reduce((x,y) => x + y, 0);
+const pPrev = a => a.slice(-2 * F.period, -F.period).reduce((x,y) => x + y, 0);
+const pLab = () => F.period === 1 ? 'за неделю' : 'за ' + plural(F.period,'неделю','недели','недель');
+const pBack = () => F.period === 1
+  ? `к неделе ${D.weeks[D.weeks.length-2].replace('нед. ','')}`
+  : `к предыдущим ${F.period} неделям`;
+const fWhat = () => [F.zone && `зона «${F.zone}»`, F.type && `тип «${F.type}»`].filter(Boolean).join(', ');
+const fNote = why => fOn()
+  ? `<p class="fnote">Фильтр (${esc(fWhat())}) к этому экрану не применяется: ${why}</p>` : '';
+const NOTES = {
+  prices: 'цены в демонстрационных данных заданы по территории целиком, привязки чека к объекту в них нет.',
+  people: 'присутствие считается по геозонам и к торговым объектам не привязано.'
+};
+
+function renderFbar(){
+  const bar = document.getElementById('fbar'); if (!bar) return;
+  const n = fObjects().length;
+  bar.innerHTML = `<div class="fbar-in">
+    <label for="fzone">Зона</label>
+    <select id="fzone">${['<option value="">вся территория</option>'].concat(
+      D.zones.map(z => `<option${F.zone === z.name ? ' selected' : ''}>${esc(z.name)}</option>`)).join('')}</select>
+    <label for="ftype">Тип</label>
+    <select id="ftype">${['<option value="">все типы</option>'].concat(
+      [...new Set(D.objects.map(o => o.typeName))].map(t =>
+        `<option${F.type === t ? ' selected' : ''}>${esc(t)}</option>`)).join('')}</select>
+    <label for="fper">Период</label>
+    <select id="fper">${PERIODS.map(([v,l]) =>
+      `<option value="${v}"${F.period === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    ${fOn() || F.period !== 1 ? '<button class="reset" id="freset" type="button">Сбросить</button>' : ''}
+    <span class="scope">в выборке <b>${n}</b> из ${D.objects.length} объектов · ${pLab()}</span>
+  </div>`;
+  const z = document.getElementById('fzone'), t = document.getElementById('ftype'),
+        p = document.getElementById('fper'), r = document.getElementById('freset');
+  z.addEventListener('change', () => { F.zone = z.value; tradeState.open = null; show(curScreen); });
+  t.addEventListener('change', () => { F.type = t.value; tradeState.open = null; show(curScreen); });
+  p.addEventListener('change', () => { F.period = +p.value; show(curScreen); });
+  if (r) r.addEventListener('click', () => { F.zone = ''; F.type = ''; F.period = 1;
+    tradeState.open = null; show(curScreen); });
+}
+
 const SCREENS = {overview:screenOverview, map:screenMap, trade:screenTrade,
-  prices:screenPrices, pharma:screenPharma, people:screenPeople, data:screenData};
+  prices:screenPrices, pharma:screenPharma, people:screenPeople, joint:screenJoint,
+  data:screenData};
+
+/* ---------- совмещённая аналитика ----------
+   Правило раздела (решение 11.12): реальные рубли на синтетических людей не делим.
+   Поэтому сравниваем не величины, а места в рейтингах — расхождение мест видно и честно. */
+function jointRows(){
+  const rows = D.zones.map((z, i) => {
+    // зона здесь — строка таблицы, поэтому зональный фильтр строки не режет;
+    // фильтр по типу объекта применяется, он к сравнению зон не мешает
+    const inz = D.objects.filter(o => o.zone === z.id && (!F.type || o.typeName === F.type));
+    const m = D.mobile.byZone[i] || {people:0, guestShare:0};
+    return {
+      zone: z.name,
+      rev: inz.reduce((a, o) => a + pSum(o.rev), 0),
+      objs: inz.length,
+      ph: inz.filter(o => o.type === 'pharmacy').length,
+      silent: inz.filter(o => o.silentDays > 13).length,
+      people: m.people, guests: m.guestShare
+    };
+  });
+  const rankBy = key => {
+    const sorted = [...rows].sort((a, b) => b[key] - a[key]);
+    rows.forEach(r => r['r_' + key] = sorted.indexOf(r) + 1);
+  };
+  rankBy('rev'); rankBy('people'); rankBy('objs');
+  rows.forEach(r => r.gap = r.r_people - r.r_rev);
+  return rows;
+}
+
+const rankCell = r => `<span class="rank${r === 1 ? ' top' : ''}">${r}</span>`;
+
+function screenJoint(){
+  const rows = jointRows();
+  const worst = [...rows].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))[0];
+  const noPh = rows.filter(r => r.ph === 0);
+  const maxRev = Math.max(...rows.map(r => r.rev));
+  const maxPp = Math.max(...rows.map(r => r.people));
+  const verdict = tabVerdict(
+    Math.abs(worst.gap) >= 3 ? 'high' : 'normal',
+    Math.abs(worst.gap) >= 3 ? 'Торговля и люди расходятся' : 'Торговля и люди идут рядом',
+    worst.gap === 0
+      ? 'ни в одной зоне места в двух рейтингах не расходятся'
+      : `${esc(worst.zone)}: ${worst.r_rev}-е место по обороту при ${worst.r_people}-м по присутствию`,
+    'B',
+    'Сравниваются места в двух рейтингах зон: по обороту за выбранный период и по присутствию в пике. Деления рублей на людей здесь нет и не будет, пока присутствие — синтетика: это было бы реальное число, поделённое на выдуманное. Расхождение мест — отношение порядков, оно переживает замену синтетики на настоящие данные.',
+    noPh.length
+      ? `Зоны без аптек: ${esc(listRu(noPh.map(r => r.zone)))}.`
+      : 'Аптеки есть в каждой зоне.');
+  return `<div class="sec-h"><h2>Совмещённая аналитика${h('B','Раздел сводит три источника на одной строке: торговлю (ГИС МТ), лекарства (МДЛП) и присутствие (мобильные данные). В прототипе присутствие синтетическое, поэтому раздел показывает сопоставления, а не производные величины.')}</h2>
+    <span class="sub">торговля, аптеки и люди по шести зонам · период: ${pLab()}</span></div>
+  ${verdict}
+  ${F.zone ? `<p class="fnote">Зональный фильтр здесь строки не режет — раздел и существует ради сравнения зон между собой. Выбранная зона «${esc(F.zone)}» подсвечена в таблице.</p>` : ''}
+  ${F.type ? `<p class="fnote">Фильтр по типу («${esc(F.type)}») применён: оборот, объекты и молчание считаются только по этому типу, присутствие — по зоне целиком.</p>` : ''}
+  <div class="tablewrap cards"><table class="rsp">
+    <thead><tr><th>Зона</th>
+      <th class="num">Оборот ${pLab()}, тыс. ₽${h('A','Сумма недельных продаж объектов зоны за выбранный период. В прототипе продажи синтетические, в бою это выбытия из ГИС МТ.')}</th>
+      <th class="num">Людей в пике${h('C','Мобильные данные операторов. В прототипе выдуманы; в бою приходят агрегатами по геозонам.')}</th>
+      <th class="num">Объектов</th><th class="num">Аптек</th><th class="num">Молчат</th>
+      <th class="num">Расхождение мест${h('B','Место по присутствию минус место по обороту; первое место — наибольшая величина. Плюс — по обороту зона стоит выше, чем по числу людей: торгует она на тех, кто приезжает сюда за покупками. Минус — людей в зоне больше, чем торговли: кандидат на недообслуженную зону.')}</th></tr></thead>
+    <tbody>${rows.map(r => `<tr class="${r.zone === F.zone ? 'sel' : ''}">
+      <td>${esc(r.zone)}<div class="sub2">гостей ${r.guests}%</div></td>
+      <td class="num">${fmt(Math.round(r.rev))}${rankCell(r.r_rev)}
+        <span class="cellbar"><i style="width:${(r.rev / maxRev * 100).toFixed(1)}%"></i></span></td>
+      <td class="num nd">${fmt(r.people)}${rankCell(r.r_people)}
+        <span class="cellbar"><i style="width:${(r.people / maxPp * 100).toFixed(1)}%"></i></span></td>
+      <td class="num">${r.objs}</td>
+      <td class="num ${r.ph === 0 ? 'lv-high' : ''}">${r.ph}</td>
+      <td class="num ${r.silent ? 'lv-high' : ''}">${r.silent}</td>
+      <td class="num"><span class="gapline"><b class="${Math.abs(r.gap) >= 3 ? 'lv-high' : ''}">${
+        r.gap > 0 ? '+' + r.gap : r.gap}</b></span>
+        <div class="sub2">${r.gap > 0 ? 'торговли больше, чем людей' : r.gap < 0 ? 'людей больше, чем торговли' : 'места совпали'}</div></td></tr>`).join('')}
+    </tbody></table></div>
+  <div class="sec-h"><h2>Что этот раздел намеренно не считает${h('B','Это не недоделка, а решение от 11.12: показатель, у которого числитель настоящий, а знаменатель выдуман, выглядит как факт и им не является.')}</h2></div>
+  <p class="note">«Товарооборот на 1 000 посетителей» — главный показатель совмещённой аналитики из
+    постановки задачи. Мы его не выводим, пока присутствие синтетическое: делить рубли ГИС МТ на
+    выдуманных людей нельзя — получится правдоподобное число, за которым нет ничего. Как только
+    придут настоящие агрегаты операторов, показатель считается этим же кодом: числитель и
+    знаменатель уже стоят рядом в таблице выше.</p>
+  <div class="sec-h"><h2>Чего не хватает для полноценного раздела</h2></div>
+  <ul class="gapslist">
+    <li>Перемещений между зонами — откуда и куда идут люди; сейчас есть только присутствие внутри зоны.</li>
+    <li>Возраста, пола и региона происхождения — без них «кто покупает» не собрать.</li>
+    <li>Календаря мероприятий — моделировать спрос на событие не на чем.</li>
+    <li>Привязки товара к объекту — поэтому «чего не хватает в зоне» считается по аптечным позициям, а по продуктам нет.</li>
+  </ul>`;
+}
 
 /* ---------- навигация ---------- */
 const nav = document.getElementById('nav'), main = document.getElementById('main');
 nav.innerHTML = SECTIONS.map(([id,label],i) =>
   `<button class="navbtn${id === 'data' ? ' apart' : ''}" type="button" data-s="${id}"${i===0 ? ' aria-current="page"' : ''}>${label}</button>`).join('');
 
+let curScreen = 'overview';
+
 function show(id){
   if (!SCREENS[id]) id = 'overview';
+  curScreen = id;
+  renderFbar();
   main.innerHTML = SCREENS[id]();
+  if (NOTES[id]) main.insertAdjacentHTML('beforeend', fNote(NOTES[id]));
   nav.querySelectorAll('.navbtn').forEach(b =>
     b.hasAttribute('data-s') && (b.getAttribute('data-s') === id
       ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current')));
   if (location.hash.slice(1) !== id) history.replaceState(null,'','#'+id);
   bindMap('bigmap'); bindMap('minimap');
+  if (id === 'map') bindMapExtras();
   if (id === 'trade') bindTrade();
   if (id === 'overview') { renderCats(); bindCats(); }
   if (id === 'prices') { bindPriceChart(); bindPrices(); }
@@ -1697,6 +2032,17 @@ function show(id){
   if (id === 'people') { renderHours(); bindPeople(); }
   labelCells();
   window.scrollTo({top:0});
+}
+
+/* Слой лекарств и поиск по карте живут рядом с картой и переживают её перерисовку. */
+function bindMapExtras(){
+  applyDrug();
+  const sel = document.getElementById('mdrug');
+  if (sel) sel.addEventListener('change', () => { mapState.drug = +sel.value; applyDrug(); });
+  const inp = document.getElementById('msearch');
+  const go = document.getElementById('msgo');
+  if (go && inp) go.addEventListener('click', () => mapFind(inp.value));
+  if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); mapFind(inp.value); } });
 }
 
 /* Строки-кнопки и сортировка с клавиатуры: Enter или пробел; фокус возвращается на ту же строку после перерисовки. */
@@ -1804,6 +2150,7 @@ document.addEventListener('click', e => {
     layer.setAttribute('aria-pressed', String(on));
     const svg = document.querySelector('#bigmap svg.map');
     if (svg) svg.classList.toggle('off-' + layer.dataset.layer, !on);
+    if (layer.dataset.layer === 'drug' && on) applyDrug();
     if (layer.dataset.layer === 'traffic') {
       const p = layer.closest('.panel');
       if (p) p.classList.toggle('traffic-on', on);
@@ -1832,6 +2179,44 @@ function applyBand(k){
   const note = document.getElementById('tbandnote');
   if (note) note.textContent = TRAFFIC_BAND_NOTE[k];
 }
+const mapState = {drug:0};
+
+/* Перекраска слоя «Лекарство в аптеках» без перерисовки карты: зум остаётся. */
+function applyDrug(){
+  const d = D.drugs[mapState.drug]; if (!d) return;
+  const has = new Set(d.holders.map(x => x.name + '|' + x.zone));
+  document.querySelectorAll('#bigmap .drugmap circle').forEach(el => {
+    const yes = has.has(el.dataset.ph);
+    el.setAttribute('class', yes ? 'yes' : 'no');
+    el.dataset.tip = el.dataset.ph.split('|')[0] + ' — ' + d.mnn +
+      (yes ? ': есть в остатке' : ': нет в остатке');
+  });
+  const note = document.getElementById('mdrugnote');
+  if (!note) return;
+  const lit = document.querySelectorAll('#bigmap .drugmap .yes').length;
+  note.textContent = d.pharmacies === 0
+    ? 'нет ни в одной аптеке территории'
+    : 'есть в ' + plural(d.pharmacies,'аптеке','аптеках','аптеках') + ' из ' + D.pharmacyCount
+      + (lit > d.pharmacies
+          ? ' · подсвечено ' + lit + ': в зоне две аптеки одной сети, и демонстрационные данные их не различают'
+          : '');
+}
+
+/* Поиск по карте: та же дорога, что «показать на карте» из таблицы объектов. */
+function mapFind(q){
+  const note = document.getElementById('msnote');
+  const s2 = (q || '').trim().toLowerCase();
+  if (!s2) return;
+  const digits = s2.replace(/\D/g,'');
+  const ob = D.objects.find(o2 => digits.length > 3 && o2.inn === digits)
+          || D.objects.find(o2 => (o2.name + ' · ' + o2.inn).toLowerCase() === s2)
+          || D.objects.find(o2 => o2.name.toLowerCase().includes(s2));
+  if (!ob) { if (note) note.textContent = 'Ничего не нашлось: проверьте название или ИНН.'; return; }
+  if (note) note.textContent = ob.name + ' · ' + ob.zoneName;
+  pendingFocus = ob.id;
+  show('map');
+}
+
 const TRAFFIC_BAND_NOTE = {
   morning:'утром больше весит дорога: люди едут на работу и в школу, набережная пустая',
   day:'днём работают достопримечательности и торговля, набережная набирает',
