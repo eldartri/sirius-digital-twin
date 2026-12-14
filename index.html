@@ -66,6 +66,8 @@ header.top{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1
 .mark .glyph{width:24px;height:24px;border-radius:7px;background:var(--accent);flex:none;position:relative}
 .mark .glyph::after{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid #fff;border-bottom-color:transparent}
 .mark h1{font-size:16px;line-height:1.2;font-weight:600;white-space:nowrap}
+.demo{flex:none;align-self:center;font-size:11px;line-height:1;letter-spacing:.02em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--border);border-radius:var(--r-pill);padding:4px 9px;white-space:nowrap}
 #theme{margin-left:auto;flex:none;padding:6px 13px;font-size:13px}
 .btn{background:var(--control);border:0;border-radius:var(--r-pill);padding:9px 16px;font-size:14px;color:var(--muted)}
 .btn:hover{color:var(--text)}
@@ -447,6 +449,10 @@ dl.basis dd.warn{color:var(--high)}
   .top-in{column-gap:8px}
   .mark{flex:1 1 0;gap:8px}
   .mark h1{font-size:14px;overflow:hidden;text-overflow:ellipsis}
+  /* на телефоне бейдж съедал заголовок: оставляем короткую форму */
+  .demo{font-size:10px;padding:3px 7px}
+  .demo .long{display:none}
+  .demo::after{content:"демо"}
   .btn{padding:8px 14px;font-size:13.5px}
   #theme{padding:4px 8px;font-size:12px}
   .navbtn{font-size:14px}
@@ -575,6 +581,7 @@ table.rsp tbody tr.row:focus-visible,table.rsp th.sortable:focus-visible{outline
     <div class="mark">
       <div class="glyph" aria-hidden="true"></div>
       <h1>Цифровой двойник ФТ «Сириус»</h1>
+      <span class="demo" title="Все числа на экранах демонстрационные: они показывают устройство витрины и не являются выгрузкой из ГИС МТ, МДЛП или от операторов связи. ИНН объектов намеренно невалидны."><span class="long">демонстрационные данные</span></span>
     </div>
     <nav class="main" aria-label="Разделы">
       <div class="nav-in" id="nav"></div>
