@@ -2879,6 +2879,11 @@ function bindTransit(){
 const SKU_CAT = c => D.skus.map((s, i) => s.cat === c ? i : -1).filter(i => i >= 0);
 const SKU_TOB = SKU_CAT('Табак и никотин'), SKU_ALC = SKU_CAT('Пиво и слабоалкогольное');
 const sellsTob = o => SKU_TOB.some(i => o.sold[i] !== '0'), sellsAlc = o => SKU_ALC.some(i => o.sold[i] !== '0');
+/* На этом экране торговые точки показываются без вывесок. Места концентрации подростков
+   смоделированы вместе с координатами, поэтому «такая-то сеть в 80 метрах от школы» —
+   выдуманное утверждение о конкретной живой компании. Тип и номер объекта различают точки
+   не хуже, а вывеску вернём, когда оператор отдаст настоящие геозоны. */
+const mnName = o => `${o.typeName} ${o.id.toUpperCase()}`;
 function minorsModel(){
   const Mn = D.minors;
   const sellers = D.objects.filter(o => (!F.type || o.typeName === F.type) && (sellsTob(o) || sellsAlc(o)));
@@ -2900,7 +2905,7 @@ function minorsMap(m){
   m.shown.forEach(p => { s += `<circle class="r3" cx="${p.x}" cy="${p.y}" r="${(300 / M_PER_U).toFixed(1)}"/>
     <circle class="r1" cx="${p.x}" cy="${p.y}" r="${(100 / M_PER_U).toFixed(1)}"/>`; });
   m.sellers.forEach(o => { const b = band[o.id] || 'n';
-    s += `<circle class="sl ${b}" cx="${o.x}" cy="${o.y}" r="5" data-tip="${esc(`${o.name} · ${o.typeName.toLowerCase()} · ${[sellsTob(o) ? 'табак' : '', sellsAlc(o) ? 'пиво' : ''].filter(Boolean).join(' и ')}`)}"/>`; });
+    s += `<circle class="sl ${b}" cx="${o.x}" cy="${o.y}" r="5" data-tip="${esc(`${mnName(o)} · ${[sellsTob(o) ? 'табак' : '', sellsAlc(o) ? 'пиво' : ''].filter(Boolean).join(' и ')}`)}"/>`; });
   m.shown.forEach(p => { s += `<g class="pl"><circle cx="${p.x}" cy="${p.y}" r="11"
       data-tip="${esc(`${p.n}. ${p.name}: ${p.share}% подростковых профилей, точек в 300 м — ${p.near.length}`)}"/>
     <text x="${p.x}" y="${p.y + 4.5}" text-anchor="middle">${p.n}</text></g>`; });
@@ -2925,7 +2930,7 @@ function minorsTab(){
   const clean = m.shown.filter(p => !p.near.length);
   const verdict = !m.shown.length ? '' : tabVerdict(closeEdu.length ? 'high' : close.length ? 'medium' : 'normal',
     close.length ? `${plural(close.length,'точка','точки','точек')} ближе 100 метров` : 'Ближе 100 метров точек нет',
-    close.length ? close.map(r => `${esc(r.o.name)} (${r.m} м)`).join(', ')
+    close.length ? close.map(r => `${esc(mnName(r.o))} (${r.m} м)`).join(', ')
       : `в радиусе 300 м — ${plural(m.rows.length,'точка','точки','точек')}`,
     'C', 'Расстояние считается по прямой от центра геозоны, в которой оператор видит концентрацию подростковых профилей, до координат торговой точки из ГИС МТ. Это не юридический замер: закон считает 100 метров от границы территории образовательной организации (для табака — 15-ФЗ; для алкоголя границы прилегающих территорий задают власти, здесь условно те же 100 м). Экран не говорит, что точка продаёт несовершеннолетним, — он показывает соседство.',
     dens && dens.near.length ? `Самое плотное соседство — ${esc(dens.name)}: ${plural(dens.near.length,'точка','точки','точек')} в 300 м.` : '');
@@ -2934,7 +2939,7 @@ function minorsTab(){
     : p.near.length >= 3 ? 'плотное соседство: новые точки не размещать' : p.near.length ? 'соседство есть: учитывать при размещении' : 'соседства нет';
   return `<div class="sec-h"><h2>Табак и алкоголь рядом с подростками${h('C','Оператор связи относит обезличенный профиль к возрастной группе по своей модели и отдаёт только долю группы в геозоне по часам. Место концентрации — геозона, где в будни доля подростковых профилей (до 18 лет) не ниже ' + Mn.threshold + ' % при средней по территории ' + Mn.base + ' %; порог выбран нами. Торговые точки, их ассортимент и координаты — из ГИС МТ. Договора с оператором на возрастные группы пока нет, поэтому доли и число профилей смоделированы.')}</h2>
     <span class="sub">будние дни · оператор связи, возрастные группы по геозонам</span></div>
-  ${simLine('Источник не подключён: возрастные группы оператор связи пока не передаёт. Места концентрации, их доли и положение на карте собраны на модели — значит и расстояния до точек смоделированы вместе с ними. Настоящие здесь только сами торговые точки: это объекты витрины.')}
+  ${simLine('Источник не подключён: возрастные группы оператор связи пока не передаёт. Места концентрации, их доли и положение на карте собраны на модели — значит и расстояния до точек смоделированы вместе с ними. Настоящие здесь только сами торговые точки: это объекты витрины — и вывески у них на этом экране скрыты, чтобы смоделированное расстояние не выглядело утверждением о конкретной сети.')}
   <div class="tiles four">
     <div class="tile"><span class="lab">Мест концентрации${h('C','Геозоны, где в будни доля подростковых профилей не ниже ' + Mn.threshold + ' %: школы, спортивные школы и секции, парк. Названия мест условные — настоящие даст сверка геозон оператора с реестром образовательных и спортивных организаций.')}</span><div class="val">${m.shown.length}</div><div class="tnote">${F.zone ? esc(F.zone) : 'на всей территории'}</div></div>
     <div class="tile"><span class="lab">Точек в радиусе 300 м</span><div class="val">${m.rows.length}<span>из ${m.sellers.length}</span></div><div class="tnote">продают табак или пиво${F.type ? ' · ' + esc(F.type).toLowerCase() : ''}${F.zone ? ' · знаменатель — по всей территории: точка из соседней зоны тоже попадает в радиус' : ''}</div></div>
@@ -2960,7 +2965,7 @@ function minorsTab(){
     <span class="sub">${plural(m.rows.length,'точка','точки','точек')} · по расстоянию</span></div>
   ${m.rows.length ? `<div class="tablewrap cards"><table class="rsp">
     <thead><tr><th>Объект</th><th>Продаёт</th><th>Ближайшее место</th><th class="num">Расстояние, м</th><th>Полоса</th></tr></thead>
-    <tbody>${m.rows.map((r, i) => `<tr${i >= 8 ? ' class="hidden" data-more' : ''}><td>${esc(r.o.name)}<div class="sub2">${esc(r.o.typeName)} · ${esc(r.o.zoneName)}</div></td>
+    <tbody>${m.rows.map((r, i) => `<tr${i >= 8 ? ' class="hidden" data-more' : ''}><td>${esc(mnName(r.o))}<div class="sub2">${esc(r.o.typeName)} · ${esc(r.o.zoneName)}</div></td>
       <td>${tag(r)}</td><td><span class="pnum">${r.p.n}</span>${esc(r.p.name)}</td>
       <td class="num">${fmt(r.m)}</td>
       <td>${r.d <= 100 ? '<span class="chip on bg-critical" style="padding-left:10px">ближе 100 м</span>' : '<span class="chip">100–300 м</span>'}</td></tr>`).join('')}</tbody></table></div>
