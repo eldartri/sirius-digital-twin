@@ -257,7 +257,9 @@ svg.map.grabbing{cursor:grabbing}
 .map.zoomed .slabel{opacity:1}
 .map .sales circle{mix-blend-mode:screen}
 :root[data-theme="light"] .map .sales circle{mix-blend-mode:multiply}
-.mapctl{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:6px;z-index:2}
+/* Кнопки масштаба держим у НИЗА карты. Вверху они попадали под липкую шапку
+   (шапка 0–51 px, кнопка «+» 14–48 px): клик в «+» уходил в кнопку шапки. */
+.mapctl{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .mapctl button{width:34px;height:34px;border:1px solid var(--border);background:var(--surface);
   color:var(--text);border-radius:10px;font-size:17px;line-height:1;display:grid;place-items:center;
   box-shadow:var(--shadow);padding:0}
@@ -1114,14 +1116,14 @@ function bindMap(wrapId){
 
 /* ---------- экраны ---------- */
 /* Полнота данных стоит раньше самих чисел: если объекты молчат,
-   все цены и запасы ниже посчитаны по неполной передаче. */
+   все цены и обороты ниже посчитаны по неполной передаче. */
 function silentLine(){
   const ev = buildFeed().find(e => e.id === 'data-silent');
   const OBJ = fObjects();
   const total = OBJ.length, dead = OBJ.filter(o => o.silentDays > 13).length, live = total - dead;
   if (!ev) return `<span class="silent">передают все ${total}</span>`;
   return `<span class="silent"><button type="button" class="silent-link" data-ev="${ev.id}"
-      >передают ${plural(live,'объект','объекта','объектов')} из ${total}</button>${h('B','Объектов в выборке ' + total + ' (ГИС МТ), из них ' + dead + ' не передавали операций больше двух недель. Вычитание наше. Пока они молчат, цены, запасы и обороты на остальных экранах посчитаны по неполной передаче. Нажмите — откроется событие с поручением.')}</span>`;
+      >передают ${plural(live,'объект','объекта','объектов')} из ${total}</button>${h('B','Объектов в выборке ' + total + ' (ГИС МТ), из них ' + dead + ' не передавали операций больше двух недель. Вычитание наше. Пока они молчат, цены и обороты на остальных экранах посчитаны по неполной передаче. Нажмите — откроется событие с поручением.')}</span>`;
 }
 
 function stateLine(){
@@ -1162,7 +1164,7 @@ const LVB = {critical:80, high:60, medium:40, normal:20};
 const EV_GROUPS = [
   {key:'viol',  name:'Нарушения в рознице',  src:'источник — ГИС МТ'},
   {key:'med',   name:'Лекарства и аптеки',   src:'источник — МДЛП'},
-  {key:'goods', name:'Цены, запасы, оборот', src:'источник — ГИС МТ'},
+  {key:'goods', name:'Цены и оборот', src:'источник — ГИС МТ'},
   {key:'data',  name:'Полнота данных',       src:'источник — ГИС МТ'}
 ];
 const cutList = (a, n) => a.slice(0, n).join(', ') + (a.length > n ? ' и ещё ' + (a.length - n) : '');
@@ -1291,7 +1293,7 @@ function buildFeed(){
       action:'Оформить поручение', go:'demand', goName:'Лекарства → Спрос'}, up[0].g / 5);
   }
 
-  /* 3. Цены, запасы, оборот — ГИС МТ. Цены и запасы — каталог территории целиком;
+  /* 3. Цены и оборот — ГИС МТ. Цены — каталог территории целиком;
         оборот объектов режется зоной, типом и периодом. */
   if (F.type !== 'Аптека') {
     const terr = 'Вся территория — каталог на зоны не делится';
@@ -1322,17 +1324,10 @@ function buildFeed(){
       todo:'Запросить у торговых сетей причину изменения цены.',
       notmean:'Это не значит, что цену подняли необоснованно: могла измениться закупочная цена.',
       action:'Запросить сети', go:'prices', goName:'Торговля → Цены'}, Math.abs(mv[0].g));
-    const thin = D.skus.filter(s => s.weeksOfStock < 1).sort((a, b) => a.weeksOfStock - b.weeksOfStock);
-    if (thin.length) add({id:'goods-stock', theme:'goods', level:'medium', short:'запас меньше недели',
-      title:`Запас меньше недели: ${plural(thin.length,'товар','товара','товаров')} из ${D.skus.length}`,
-      subject:thin.map(s => `${s.name} — ${plural(Math.round(s.weeksOfStock * 7),'день','дня','дней')}`).join(', '),
-      zone:terr, status:'Срез на ' + gis, date:gis,
-      what:`Остатка на территории хватит меньше чем на неделю продаж: ${thin.map(s => `${s.name} — ${dec(s.weeksOfStock)} недели`).join(', ')}.`,
-      basis:'Числитель — остаток на территории, знаменатель — средняя недельная продажа за 13 недель. Остаток известен по территории, а не по торговой точке.',
-      period:`на ${gis}, данные ГИС МТ`, cls:`B · ${D.skus.length} товаров каталога`,
-      todo:'Запрос участникам оборота: плановые сроки поставки.',
-      notmean:'Это не значит, что будет дефицит: поставка могла сместиться на день внутри недели.',
-      action:'Запросить участников', go:'stock', goName:'Торговля → Остатки'}, (1 - thin[0].weeksOfStock) * 10);
+    /* Сюжета «запас меньше недели» здесь нет: остатка по торговой точке ГИС МТ не даёт
+       (ЦРПТ подтвердил это дважды на разборе 14.12). Нехватка товара видна только
+       по продажам — её ведёт «Торговля → Ассортимент». Остаток остаётся у лекарств,
+       где его даёт МДЛП. */
     const cmp = 2 * F.period <= D.weeks.length;
     if (cmp) {
       const cats = D.cats.map(c => ({c, g:(pSum(c.trend) / pPrev(c.trend) - 1) * 100})).filter(r => Math.abs(r.g) >= 8)
@@ -1384,7 +1379,7 @@ function buildFeed(){
       subject:`${dead.length} из ${OBJ.length} объектов не передавали операций — ${pct1(share)} при пороге 5%`,
       zone:zoneWords(dead), zids:[...new Set(dead.map(o => o.zone))],
       status:'Срез на ' + gis, date:gis,
-      what:`Доля молчащих объектов ${scopeWords()} — ${pct1(share)} при пороге 5%. Пока они молчат, цены, запасы и обороты на остальных экранах посчитаны по неполной передаче.`,
+      what:`Доля молчащих объектов ${scopeWords()} — ${pct1(share)} при пороге 5%. Пока они молчат, цены и обороты на остальных экранах посчитаны по неполной передаче.`,
       basis:'Числитель — объекты, у которых последняя передача в ГИС МТ была больше 14 дней назад; знаменатель — все объекты выборки.',
       period:`на ${gis}, данные ГИС МТ`, cls:`A · n = ${OBJ.length} объектов; порог — B`,
       todo:'Поручение: сверить перечень с реестром нестационарных объектов и уточнить, работают ли объекты.',
@@ -1400,9 +1395,9 @@ function buildFeed(){
 function feedNote(){
   const n = [];
   if (F.zone) n.push(`Зона «${esc(F.zone)}» сужает нарушения, оборот и молчащие объекты, сезонные и учётные препараты, рост отпуска лекарств. Наличие и цены лекарств, цены и запасы товаров, продажи категорий остаются по территории целиком: в источнике они на зоны не делятся.`);
-  if (F.type === 'Аптека') n.push('Тип «Аптека»: нарушения в рознице, цены, запасы и оборот товаров не показаны — аптеки отчитываются в МДЛП, а не в ГИС МТ.');
+  if (F.type === 'Аптека') n.push('Тип «Аптека»: нарушения в рознице, цены и оборот товаров не показаны — аптеки отчитываются в МДЛП, а не в ГИС МТ.');
   else if (F.type) n.push(`Тип «${esc(F.type)}» сужает нарушения, оборот и молчащие объекты. Лекарства не показаны: к этому типу объектов они не относятся. Цены и запасы — каталог территории целиком.`);
-  if (F.period !== 1) n.push(`Период «${pLab()}» пересчитывает нарушения и оборот. Лекарства, цены, запасы и молчащие объекты — срез на дату, от периода не зависят.`
+  if (F.period !== 1) n.push(`Период «${pLab()}» пересчитывает нарушения и оборот. Лекарства, цены и молчащие объекты — срез на дату, от периода не зависят.`
     + (2 * F.period > D.weeks.length ? ' Сдвиги оборота за этот период не считаются: в данных нет такого же предыдущего периода для сравнения.' : ''));
   return `<div class="feednote">${n.map(t => `<p>${t}</p>`).join('')}
     <p><span class="chip sim">смоделировано</span> В ленту не попадают экраны <a class="linkish" href="#transit">«Транспорт»</a>, <a class="linkish" href="#minors">«Табак и алкоголь»</a> и <a class="linkish" href="#buyers">«Покупатели»</a>: источник для них не подключён, и решений по ним принимать нельзя. Оценки операторов связи (класс C) событий тоже не создают.</p></div>`;
@@ -1479,10 +1474,6 @@ function screenOverview(){
   OBJ.forEach(o => { byType[o.typeName] = (byType[o.typeName] || 0) + 1; });
   const nPh = F.type && F.type !== 'Аптека' ? (byType['Аптека'] || 0)
             : fOn() ? (byType['Аптека'] || 0) : D.pharmacyCount;
-  const days = D.skus.map(k => Math.round(k.weeksOfStock * 7)).sort((a, b) => a - b);
-  const mid = Math.floor(days.length / 2);
-  const medDays = days.length % 2 ? days[mid] : Math.round((days[mid-1] + days[mid]) / 2);
-  const thin = days.filter(d => d < 7).length;
   return stateLine() + `
   <div class="overview">
     <section class="panel">
@@ -1519,9 +1510,6 @@ function screenOverview(){
     <div class="tile"><span class="lab">Уникальных SKU${h('A','Сколько различных GTIN встретилось в операциях территории. Считается из выгрузки ГИС МТ и меняется от недели к неделе. По зоне и типу объекта не делится: каталог один на всю территорию.')}</span>
       <div class="val">${D.skus.length}<span>GTIN в обороте</span></div>
       <div class="tnote">${fOn() ? 'каталог территории целиком' : 'по выгрузке ГИС МТ'}</div></div>
-    <div class="tile"><span class="lab">Обеспеченность запасом${h('B','Остаток делится на среднюю недельную продажу за тринадцать недель и переводится в дни. Величина наша, не из источника: при редких продажах она скачет, поэтому читать её надо вместе с остатком. Показана медиана по каталогу.')}</span>
-      <div class="val">${medDays}<span>дней, медиана</span></div>
-      <div class="tnote">${fOn() ? 'каталог целиком · ' : ''}${plural(thin,'товар','товара','товаров')} из ${D.skus.length} — меньше недели</div></div>
   </div>
 
   <div class="tiles two">
@@ -1630,17 +1618,9 @@ function screenMap(){
         <i style="background:var(--high)"></i><i style="background:var(--critical)"></i></span>
     </div>
   </div>
-  <div class="sec-h"><h2>Зоны${h('C','Шесть зон — рабочее деление территории; границы утверждает администрация. Объекты, аптеки и молчащие считаются по этому делению из ГИС МТ и МДЛП; «людей в пике» — мобильные операторы, агрегаты по геозонам.')}</h2></div>
-  <div class="tablewrap cards"><table class="rsp">
-    <thead><tr><th>Зона</th><th class="num">Объектов</th><th class="num">Аптек</th>
-      <th class="num">Молчат</th><th class="num">Людей в пике</th></tr></thead>
-    <tbody>${D.zones.map((z,i) => {
-      const inz = fObjects().filter(o => o.zone === z.id);
-      return `<tr><td>${esc(z.name)}</td><td class="num">${inz.length}</td>
-        <td class="num">${inz.filter(o => o.type === 'pharmacy').length}</td>
-        <td class="num">${inz.filter(o => o.silentDays > 13).length}</td>
-        <td class="num">${fmt(D.mobile.byZone[i].people)}</td></tr>`;
-    }).join('')}</tbody></table></div>`;
+  <p class="tip">Разбор по зонам — объекты, аптеки, молчащие, люди в пике и оборот в одной таблице —
+    на экране <a href="#joint">«Люди и транспорт» → «Совмещённая»</a>.
+    Здесь он не повторяется.</p>`;
 }
 
 /* ---------- вывод вкладки: та же форма, что «вердикт недели» на «Обзоре» ---------- */
@@ -1733,7 +1713,6 @@ function screenTrade(){
     <button class="pill" ${tabOn('trade','obj')} data-tab="obj" type="button">Объекты</button>
     <button class="pill" ${tabOn('trade','sku')} data-tab="sku" type="button">Товары</button>
     <button class="pill" ${tabOn('trade','assort')} data-tab="assort" type="button">Ассортимент</button>
-    <button class="pill" ${tabOn('trade','stock')} data-tab="stock" type="button">Остатки</button>
     <button class="pill" ${tabOn('trade','price')} data-tab="price" type="button">Цены</button>
   </div>
   <div data-nottab="price assort"${tabState.trade === 'price' || tabState.trade === 'assort' ? ' class="hidden"' : ''}>${tradeVerdict()}</div>
@@ -1767,21 +1746,6 @@ function screenTrade(){
       </tbody></table></div>
   </div>
   <div id="tab-assort"${tabHid('trade','assort')}>${assortTab()}</div>
-  <div id="tab-stock"${tabHid('trade','stock')}>
-    <div class="tablewrap cards"><table class="rsp">
-      <thead><tr><th>Товар</th><th class="num">Остаток</th>
-      <th class="num">Дней запаса${h('B','Остаток делится на среднюю дневную продажу за 13 недель. В постановке задачи обеспеченность требуется именно в днях; недели оставлены рядом, потому что продажи приходят недельными срезами. Величина наша: при редких продажах она скачет, поэтому читать её надо вместе с остатком.')}</th>
-      <th class="num" data-hs>Недель запаса</th><th>Состояние</th></tr></thead>
-      <tbody>${D.skus.map(s => `<tr>
-        <td>${esc(s.name)}</td><td class="num">${fmt(s.stock)}</td>
-        <td class="num">${Math.round(s.weeksOfStock * 7)}</td>
-        <td class="num" data-hs>${dec(s.weeksOfStock)}</td>
-        <td>${s.weeksOfStock < 1 ? '<span class="chip on bg-high">ниже недели</span>'
-          : s.weeksOfStock > 5 ? '<span class="chip on bg-normal">затоварено</span>'
-          : '<span class="chip">норма</span>'}</td></tr>`).join('')}
-      </tbody></table></div>
-    <p class="tip">Остаток расчётный: приход минус выбытие по операциям. Заявленный источником остаток будет помечаться отдельно.</p>
-  </div>
   <div id="tab-price"${tabHid('trade','price')}>${screenPrices()}</div>`;
 }
 
@@ -1991,10 +1955,6 @@ function skuCard(sku){
           <div class="sub2">объём ${fmt(sku.volume)} ${esc(sku.unit)}</div></dd></dl>
       <dl class="fct"><dt>Точек продаж</dt>
         <dd>${sku.points} <span class="u">из ${maxPoints}</span>${bar(sku.points, maxPoints)}</dd></dl>
-      <dl class="fct"><dt>Остаток и обеспеченность</dt>
-        <dd>${fmt(sku.stock)} <span class="u">упаковок</span>
-          <div class="sub2 ${sku.weeksOfStock < 1 ? 'lv-high' : ''}">${dec(sku.weeksOfStock)} недели запаса${
-            sku.weeksOfStock < 1 ? ' — меньше недели' : ''}</div></dd></dl>
     </div></div>`;
 }
 
@@ -2034,7 +1994,7 @@ function screenPharma(){
     <button class="pill" ${tabOn('pharma','demand')} data-tab="demand" type="button">Спрос</button>
     <button class="pill" ${tabOn('pharma','season')} data-tab="season" type="button">Сезон</button>
     <button class="pill" ${tabOn('pharma','pku')} data-tab="pku" type="button">Учётные препараты</button>
-    <button class="pill" ${tabOn('pharma','phsup')} data-tab="phsup" type="button">Поставщики</button>
+    <button class="pill" ${tabOn('pharma','phsup')} data-tab="phsup" type="button">Поставщики лекарств</button>
   </div>
   <div id="tab-avail"${tabHid('pharma','avail')}>
   ${pharmaVerdict()}
@@ -2180,7 +2140,7 @@ function screenData(){
   <div class="tablewrap cards"><table class="rsp txt">
     <thead><tr><th>Источник</th><th>Что даёт</th><th>Класс</th><th>Актуальность</th><th>Охват</th><th>Где виден</th></tr></thead>
     <tbody>
-      <tr><td>ГИС МТ «Честный знак»</td><td>продажи, цены, остатки, участники оборота, поставки до юридического лица, отклонения при продаже</td>
+      <tr><td>ГИС МТ «Честный знак»</td><td>продажи, цены, участники оборота, поставки до юридического лица, отклонения при продаже</td>
         <td><span class="badge a">A — из источника</span></td><td>${D.meta.gismt}</td><td>${D.objects.length} объектов, 5 категорий</td>
         <td><a class="linkish" href="#overview">Обзор</a> · <a class="linkish" href="#trade">Торговля</a> · <a class="linkish" href="#prices">Цены</a> · <a class="linkish" href="#viol">Нарушения</a> · <a class="linkish" href="#econ">Экономика</a> · <a class="linkish" href="#map">Карта</a></td></tr>
       <tr><td>ФГИС МДЛП</td><td>лекарства: отпуск, цена, остатки, аптеки, поставки до аптеки, учётные препараты</td>
@@ -2189,7 +2149,7 @@ function screenData(){
       <tr><td>ЕГРЮЛ (ФНС)</td><td>место регистрации юридического лица</td>
         <td><span class="badge a">A — из источника</span></td><td>открытые сведения</td><td>юридические лица объектов</td>
         <td><a class="linkish" href="#chains">Экономика → Сети и юрлица</a></td></tr>
-      <tr><td>Расчёты витрины</td><td>обеспеченность запасом, отклонение цены, представленность по продажам, доли поставщиков, сравнение с соседями</td>
+      <tr><td>Расчёты витрины</td><td>отклонение цены, представленность по продажам, доли поставщиков, сравнение с соседями</td>
         <td><span class="badge b">B — расчёт</span></td><td>пересчёт при загрузке</td><td>—</td>
         <td><a class="linkish" href="#overview">Обзор</a> · <a class="linkish" href="#pharma">Лекарства</a> · <a class="linkish" href="#assort">Ассортимент</a> · <a class="linkish" href="#near">Окружение</a></td></tr>
       <tr><td>Карта территории</td><td>улицы, здания, вода, зелень, железная дорога, граница</td>
@@ -2250,7 +2210,7 @@ function screenData(){
       <tr><td><span class="badge a">A — из источника</span></td>
         <td>число пришло из ГИС МТ или МДЛП и не менялось. Спорить можно только с источником</td></tr>
       <tr><td><span class="badge b">B — расчёт</span></td>
-        <td>мы посчитали из класса A. Методику надо согласовать: средневзвешенная цена, недели запаса, пороги</td></tr>
+        <td>мы посчитали из класса A. Методику надо согласовать: средневзвешенная цена, пороги</td></tr>
       <tr><td><span class="badge c">C — внешняя оценка</span></td>
         <td>агрегаты операторов связи и расчётные модели на них. Это оценка, а не учёт: событий в ленте главного экрана не создаёт</td></tr>
       <tr><td><span class="chip sim">смоделировано</span></td>
@@ -2305,12 +2265,12 @@ const pBack = () => F.period === 1
   ? `к неделе ${D.weeks[D.weeks.length-2].replace('нед. ','')}`
   : `к предыдущим ${F.period} неделям`;
 /* Вкладки внутри разделов и адреса, которые ведут сразу на вкладку. */
-const TABS = {trade:['obj','sku','assort','stock','price'], viol:['vexp','vmrc','vperm','minors'],
+const TABS = {trade:['obj','sku','assort','price'], viol:['vexp','vmrc','vperm','minors'],
   pharma:['avail','demand','season','pku','phsup'], econ:['sup','chains','near'],
   people:['presence','joint','transit','buyers']};
 const tabState = {trade:'obj', viol:'vexp', pharma:'avail', econ:'sup', people:'presence'};
 const ROUTE = {prices:['trade','price'], joint:['people','joint'], assort:['trade','assort'],
-  mrc:['viol','vmrc'], permit:['viol','vperm'], stock:['trade','stock'],
+  mrc:['viol','vmrc'], permit:['viol','vperm'],
   demand:['pharma','demand'], season:['pharma','season'], pku:['pharma','pku'], phsup:['pharma','phsup'],
   chains:['econ','chains'], near:['econ','near'],
   transit:['people','transit'], minors:['viol','minors'], buyers:['people','buyers'],
@@ -2322,7 +2282,7 @@ const tabHid = (s, k) => tabState[s] === k ? '' : ' class="hidden"';
 /* Какие измерения фильтра применимы: [зона, тип, период]. */
 const F_APPLY = {
   overview:[1,1,1], map:[1,1,0], data:[0,0,0],
-  'trade.obj':[1,1,1], 'trade.sku':[0,0,0], 'trade.assort':[1,1,1], 'trade.stock':[0,0,0], 'trade.price':[0,0,1],
+  'trade.obj':[1,1,1], 'trade.sku':[0,0,0], 'trade.assort':[1,1,1], 'trade.price':[0,0,1],
   'viol.vexp':[1,1,1], 'viol.vmrc':[1,1,1], 'viol.vperm':[1,1,1],
   // соседство с подростками: оператор отдаёт типичный будний день, периода нет
   'viol.minors':[1,1,0],
@@ -2760,7 +2720,7 @@ function phSupTab(){
   const dep = top ? per.filter(x => x.top.s.id === top.s.id && x.top.share >= 50).length : 0;
   if (!top) return '<div class="empty">В выборке нет аптек.</div>';
   return `<div class="sec-h"><h2>Поставщики лекарств${h('A','От кого аптеки получают лекарства: отгрузки дистрибьюторов в адрес аптеки по МДЛП, средняя неделя за 13 недель. МДЛП ведёт упаковку до места деятельности, поэтому получатель здесь — конкретная аптека. Названия поставщиков в прототипе условные.')}</h2>
-    <span class="sub">средняя неделя за 13 недель · ${phWhere()} · аптек: ${phAll().length}</span></div>
+    <span class="sub">источник — МДЛП, только лекарства · средняя неделя за 13 недель · ${phWhere()} · аптек: ${phAll().length}</span></div>
   ${tabVerdict(top.share >= 50 ? 'high' : top.share >= 35 ? 'medium' : 'normal',
     top.share >= 50 ? 'Зависимость от одного поставщика' : top.share >= 35 ? 'Один поставщик заметно крупнее' : 'Поставки распределены',
     `${esc(top.s.name)} (${esc(top.s.city)}) даёт ${pct1(top.share)} упаковок, поступающих в аптеки`,
@@ -2787,7 +2747,7 @@ function supGoodsTab(){
   const city = new Map(); agg.rows.forEach(r => city.set(r.s.city, (city.get(r.s.city) || 0) + r.share));
   const cities = [...city.entries()].sort((a, b) => b[1] - a[1]);
   return `<div class="sec-h"><h2>Основные поставщики${h('A','Откуда товар заходит на территорию: отгрузки поставщиков в адрес юридических лиц, торгующих на территории, по ГИС МТ, средняя неделя за 13 недель. Поставка известна до юридического лица-получателя, а не до торговой точки. Названия поставщиков в прототипе условные.')}</h2>
-    <span class="sub">маркированные товары · средняя неделя за 13 недель · получателей в выборке: ${new Set(lines.map(l => l.o)).size}</span></div>
+    <span class="sub">источник — ГИС МТ, товары без лекарств · средняя неделя за 13 недель · получателей в выборке: ${new Set(lines.map(l => l.o)).size}</span></div>
   ${tabVerdict(dep.length ? 'medium' : 'normal', dep.length ? 'Есть на что посмотреть' : 'Поставки распределены',
     dep.length ? `в ${plural(dep.length,'категории','категориях','категориях')} больше половины объёма даёт один поставщик: ${esc(listRu(dep.map(x => x.cat.toLowerCase() + ' — ' + x.top.s.name + ', ' + pct1(x.top.share))))}`
                : 'ни в одной категории один поставщик не даёт больше половины объёма',
@@ -2871,7 +2831,7 @@ function nearTab(){
     return {s, here, ad, so, d:(here / ad - 1) * 100, d2:(here / so - 1) * 100}; }).sort((a, b) => b.d - a.d);
   const hot = rows.filter(r => r.d > 5), cheap = rows.filter(r => r.d < 0), mx = Math.max(...rows.map(r => Math.abs(r.d)));
   return `<div class="sec-h"><h2>Окружение и приграничье${h('B','Сравнение территории с соседями, куда житель может поехать за покупками: Адлерский район и центр Сочи. Цена — средневзвешенная цена упаковки из чеков ГИС МТ по каждой территории (исходные чеки — класс A, взвешивание — наш расчёт, та же методика, что на вкладке «Цены»). Товар сопоставляется по GTIN.')}</h2>
-    <span class="sub">цены и ассортимент соседних территорий · ${pLab()}</span></div>
+    <span class="sub">сравнение с соседними муниципалитетами · край, округ и страна — на вкладке «Торговля → Цены» · ${pLab()}</span></div>
   ${tabVerdict(hot.length ? 'high' : rows.some(r => r.d > 2) ? 'medium' : 'normal',
     hot.length ? 'У соседей заметно дешевле' : 'Цены близки к соседним',
     hot.length ? `${plural(hot.length,'товар','товара','товаров')} из ${rows.length} на территории дороже, чем в Адлерском районе, больше чем на 5%`
@@ -2902,7 +2862,7 @@ function screenEcon(){
   return `<div class="sec-h"><h2>Экономика территории${h('B','Раздел о том, как устроена торговля территории: откуда заходит товар, кому принадлежат объекты и чем территория отличается от соседей. Источник — ГИС МТ и ЕГРЮЛ; доли, группировки и сравнения — наш расчёт.')}</h2>
     <span class="sub">поставщики, сети и юридические лица, соседние территории</span></div>
   <div class="tabs" role="group" aria-label="Вид">
-    <button class="pill" ${tabOn('econ','sup')} data-tab="sup" type="button">Поставщики</button>
+    <button class="pill" ${tabOn('econ','sup')} data-tab="sup" type="button">Поставщики товаров</button>
     <button class="pill" ${tabOn('econ','chains')} data-tab="chains" type="button">Сети и юрлица</button>
     <button class="pill" ${tabOn('econ','near')} data-tab="near" type="button">Окружение</button>
   </div>
