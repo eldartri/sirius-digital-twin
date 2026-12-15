@@ -1563,10 +1563,10 @@ function renderCats(){
     if (!open) return main;
     const skus = D.skus.filter(s => s.cat === c.cat);
     const d0 = c.trend[0], d1 = c.trend[c.trend.length-1];
-    const chg = d0 ? ((d1/d0 - 1) * 100).toFixed(1) : '0.0';
+    const chg = d0 ? (d1/d0 - 1) * 100 : 0;
     return main + `<tr class="detail"><td colspan="6"><div class="detail-in">
       <div class="sparkbox">${sparkline(c.trend)}
-        <p class="cap">Упаковок по неделям 38–50. За тринадцать недель ${chg >= 0 ? '+' : ''}${chg}%
+        <p class="cap">Упаковок по неделям 38–50. За тринадцать недель ${chg >= 0 ? '+' : '−'}${pct1(Math.abs(chg))}
           (${fmt(d0)} → ${fmt(d1)} в неделю).</p></div>
       <dl><dt>Товаров в категории</dt><dd>${skus.length}</dd>
         <dt>Точек продаж</dt><dd>${c.points} из ${D.objects.length}</dd>
@@ -1672,9 +1672,9 @@ function tradeVerdict(){
   const n = OBJ.length;
   const dead = OBJ.filter(o => o.silentDays > 13).length;
   const late = OBJ.filter(o => o.silentDays > 0 && o.silentDays <= 13).length;
-  const share = (dead / n * 100).toFixed(1);
+  const share = pct1(dead / n * 100);
   const tail = dead
-    ? `${plural(dead,'объект','объекта','объектов')} из ${n} не ${dead === 1 ? 'передаёт' : 'передают'} сведения дольше двух недель — ${share}% при пороге 5%`
+    ? `${plural(dead,'объект','объекта','объектов')} из ${n} не ${dead === 1 ? 'передаёт' : 'передают'} сведения дольше двух недель — ${share} при пороге 5%`
     : `все ${n} объектов передавали сведения в последние две недели`;
   const sub = (late ? `Ещё ${plural(late,'объект молчит','объекта молчат','объектов молчат')} меньше двух недель. ` : '')
     + `В срок передают ${n - dead - late} из ${n}.`;
@@ -1775,7 +1775,7 @@ function screenTrade(){
       <tbody>${D.skus.map(s => `<tr>
         <td>${esc(s.name)}</td><td class="num">${fmt(s.stock)}</td>
         <td class="num">${Math.round(s.weeksOfStock * 7)}</td>
-        <td class="num" data-hs>${s.weeksOfStock}</td>
+        <td class="num" data-hs>${dec(s.weeksOfStock)}</td>
         <td>${s.weeksOfStock < 1 ? '<span class="chip on bg-high">ниже недели</span>'
           : s.weeksOfStock > 5 ? '<span class="chip on bg-normal">затоварено</span>'
           : '<span class="chip">норма</span>'}</td></tr>`).join('')}
@@ -2074,7 +2074,7 @@ function renderPharma(){
       <td class="num">${money(d.fact)}</td>
       <td class="num">${d.jnvlp ? money(d.limit) : '<span class="nd">не применимо</span>'}</td>
       <td>${d.pharmacies === 0 ? '<span class="chip on bg-critical">нет нигде</span>'
-        : d.jnvlp && d.over > 0 ? `<span class="chip on bg-critical">цена выше предела на ${d.over}%</span>`
+        : d.jnvlp && d.over > 0 ? `<span class="chip on bg-critical">цена выше предела на ${dec(d.over)}%</span>`
         : '<span class="chip">в пределах</span>'}</td></tr>`;
     if (!open) return main;
     const hold = drugHold(d);
