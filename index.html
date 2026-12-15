@@ -526,8 +526,20 @@ tbody tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .hb2 i{flex:1;background:var(--accent);border-radius:2px 2px 0 0;min-height:2px}
 .hb2 i.o{background:var(--medium)}
 .legend .dot.rh{border-radius:0;transform:rotate(45deg) scale(.8)}
-.ovl .flow{fill:none;stroke:var(--accent);stroke-opacity:.5;stroke-linecap:round}
+/* толщина стрелок — величина потока, поэтому при зуме она не должна раздуваться */
+.ovl .flow{fill:none;stroke:var(--accent);stroke-opacity:.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .ovl .ah{fill:var(--accent);fill-opacity:.8}
+.ovl .ao{fill:var(--medium);fill-opacity:.85}
+.ovl .fv{font-size:calc(13px / var(--k,1));font-weight:650;fill:var(--text);opacity:.85}
+/* внешний пояс: обмен с соседними территориями */
+.ovl .ext{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ovl .ext.in{stroke:var(--accent);stroke-opacity:.55}
+.ovl .ext.out{stroke:var(--medium);stroke-opacity:.6}
+.ovl .nbt{font-size:calc(13.5px / var(--k,1));font-weight:650;fill:var(--text)}
+.ovl .nbs{font-size:calc(12px / var(--k,1));fill:var(--muted)}
+.ovl .nbv{font-size:calc(12.5px / var(--k,1));font-weight:600;fill:var(--muted)}
+.ovl .geo{font-size:calc(12.5px / var(--k,1));fill:var(--muted);opacity:.75;letter-spacing:.04em}
+.ovl .zn,.ovl .gate{cursor:zoom-in}
 .ovl .zn circle{stroke-width:2}
 .ovl .zn.in circle{fill:color-mix(in srgb,var(--accent) 24%,var(--surface));stroke:var(--accent)}
 .ovl .zn.out circle{fill:color-mix(in srgb,var(--medium) 26%,var(--surface));stroke:var(--medium)}
@@ -567,13 +579,14 @@ table.mini td{padding:8px 10px 8px 0;border:0;border-top:1px solid var(--divider
 table.mini th:last-child,table.mini td:last-child{padding-right:0}
 table.mini .num{text-align:right;white-space:nowrap}
 .mapside{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.mapside.wide{grid-template-columns:minmax(0,2.15fr) minmax(0,1fr)}
 .sideh{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 8px;line-height:1.4}
 .sideh.lv-high{color:var(--high)}
 .keylist{list-style:none;margin:0 0 18px;padding:0}
 .keylist li{display:flex;align-items:flex-start;padding:7px 0;border-top:1px solid var(--divider);font-size:14px;line-height:1.4}
 .keylist li .pnum{flex:none}
 .keylist li i{display:block;font-style:normal;color:var(--muted);font-size:13px}
-@media (max-width:1100px){.grid2,.mapside{grid-template-columns:minmax(0,1fr)}.decs{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.grid2,.mapside,.mapside.wide{grid-template-columns:minmax(0,1fr)}.decs{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:620px){
   table.rsp > tbody > tr.hl{border-color:var(--accent)}
   table.rsp > tbody > tr.hl td:first-child{box-shadow:none}
@@ -856,20 +869,25 @@ const joinP = (arr, close) => arr.length ? arr.join(close ? 'Z ' : ' ') + (close
 function mapSvg(opts){
   const o = Object.assign({h:520, id:'map', base:true, build:true, traffic:false, sales:false,
                            objects:true, events:true, labels:true, streetnames:true, controls:false,
-                           presence:false, silence:false, drug:false}, opts||{});
+                           presence:false, silence:false, drug:false, pad:0}, opts||{});
   const b = D.boundary, L = G.lines;
   const off = (k, on) => on ? '' : ' off-' + k;
   const cls = 'map' + off('base', o.base) + off('build', o.build) + off('traffic', o.traffic) +
               off('sales', o.sales) + off('objects', o.objects) + off('events', o.events) +
               off('labels', o.labels) + off('presence', o.presence) + off('silence', o.silence) +
               off('drug', o.drug);
-  let s = `<svg class="${cls}" id="${o.id}" viewBox="0 0 ${b.w} ${b.h}" style="max-height:${o.h}px;--k:1"
+  /* pad — поле вокруг территории в единицах карты: число или {l,t,r,b}.
+     Нужно там, где за границей ФТ рисуется внешний пояс (соседние направления). */
+  const P = typeof o.pad === 'number' ? {l:o.pad, t:o.pad, r:o.pad, b:o.pad}
+          : Object.assign({l:0, t:0, r:0, b:0}, o.pad);
+  const vbW = b.w + P.l + P.r, vbH = b.h + P.t + P.b;
+  let s = `<svg class="${cls}" id="${o.id}" viewBox="${-P.l} ${-P.t} ${vbW} ${vbH}" style="max-height:${o.h}px;--k:1"
      role="img" aria-label="Карта федеральной территории Сириус: улицы, объекты и события недели">`;
   s += `<defs><clipPath id="${o.id}-clip"><path d="${b.path}"/></clipPath>
         <filter id="${o.id}-heat" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="5"/></filter></defs>`;
   s += `<g id="${o.id}-z">`;
-  s += `<rect class="land" x="-200" y="-200" width="${b.w+400}" height="${b.h+400}"/>`;
+  s += `<rect class="land" x="${-200-P.l}" y="${-200-P.t}" width="${vbW+400}" height="${vbH+400}"/>`;
   s += `<g class="g-base">`;
   s += `<path class="green" d="${joinP(L.green, true)}"/>`;
   s += `<path class="water" d="${joinP(L.water, true)}"/>`;
@@ -885,7 +903,7 @@ function mapSvg(opts){
   s += `<path class="rail" d="${joinP(L.rail)}"/>`;
   s += `</g>`;
   // всё, что вне границ ФТ, уводим в фон — город продолжается, но тише
-  s += `<path class="dim" fill-rule="evenodd" d="M${-200} ${-200} H${b.w+200} V${b.h+200} H${-200} Z ${b.path}"/>`;
+  s += `<path class="dim" fill-rule="evenodd" d="M${-200-P.l} ${-200-P.t} H${b.w+200+P.r} V${b.h+200+P.b} H${-200-P.l} Z ${b.path}"/>`;
   // слой «Продажи» — тепло по торговым объектам
   s += `<g class="sales" clip-path="url(#${o.id}-clip)" filter="url(#${o.id}-heat)">`;
   for (const ob of fObjects()) {
@@ -973,6 +991,10 @@ function mapSvg(opts){
   return s;
 }
 
+/* Сдвиг держим так, чтобы видимое окно оставалось внутри содержимого карты.
+   Начало viewBox бывает отрицательным (карта с внешним полем), поэтому считаем от vb.x/vb.y:
+   точка u уезжает в u·k + сдвиг, значит сдвиг лежит между (o+size)(1−k) и o(1−k). */
+const clampPan = (v, o, size, k) => Math.min(o * (1 - k), Math.max((o + size) * (1 - k), v));
 /* масштаб, сдвиг, подсказки */
 function bindMap(wrapId){
   const wrap = document.getElementById(wrapId);
@@ -994,19 +1016,32 @@ function bindMap(wrapId){
     const r = nk / st.k;
     st.x = cx - (cx - st.x) * r; st.y = cy - (cy - st.y) * r; st.k = nk;
     if (st.k <= 1.001) { st.k = 1; st.x = 0; st.y = 0; }
+    else { st.x = clampPan(st.x, vb.x, vb.width, st.k); st.y = clampPan(st.y, vb.y, vb.height, st.k); }
+    apply();
+  }
+  /* Приблизить к точке карты: нужно там, где смотрят на узел — въезд или зону с перетоками. */
+  function focusAt(x, y, k){
+    st.k = Math.min(9, Math.max(1, k));
+    if (st.k <= 1.001) { st.k = 1; st.x = 0; st.y = 0; }
     else {
-      st.x = Math.min(0, Math.max(vb.width * (1 - st.k), st.x));
-      st.y = Math.min(0, Math.max(vb.height * (1 - st.k), st.y));
+      st.x = clampPan(vb.x + vb.width / 2 - x * st.k, vb.x, vb.width, st.k);
+      st.y = clampPan(vb.y + vb.height / 2 - y * st.k, vb.y, vb.height, st.k);
     }
     apply();
   }
+  svg.addEventListener('click', e => {
+    const t = e.target.closest('[data-zx]');
+    if (!t) return;
+    const k = parseFloat(t.dataset.zk || '3');
+    focusAt(+t.dataset.zx, +t.dataset.zy, st.k > 1.5 ? 1 : k);
+  });
   const toUser = e => {
     const r = svg.getBoundingClientRect();
-    return [(e.clientX - r.left) / r.width * vb.width, (e.clientY - r.top) / r.height * vb.height];
+    return [vb.x + (e.clientX - r.left) / r.width * vb.width, vb.y + (e.clientY - r.top) / r.height * vb.height];
   };
   wrap.querySelectorAll('[data-zoom]').forEach(btn => btn.addEventListener('click', () => {
     if (btn.dataset.zoom === 'reset') { st.k = 1; st.x = 0; st.y = 0; apply(); return; }
-    zoomAt(parseFloat(btn.dataset.zoom), vb.width / 2, vb.height / 2);
+    zoomAt(parseFloat(btn.dataset.zoom), vb.x + vb.width / 2, vb.y + vb.height / 2);
   }));
   svg.addEventListener('wheel', e => {
     e.preventDefault();
@@ -1024,8 +1059,8 @@ function bindMap(wrapId){
       const r = svg.getBoundingClientRect();
       st.x = drag.sx + (e.clientX - drag.x) / r.width * vb.width;
       st.y = drag.sy + (e.clientY - drag.y) / r.height * vb.height;
-      st.x = Math.min(0, Math.max(vb.width * (1 - st.k), st.x));
-      st.y = Math.min(0, Math.max(vb.height * (1 - st.k), st.y));
+      st.x = clampPan(st.x, vb.x, vb.width, st.k);
+      st.y = clampPan(st.y, vb.y, vb.height, st.k);
       apply();
       return;
     }
@@ -1069,10 +1104,7 @@ function bindMap(wrapId){
     const ob = D.objects.find(x => x.id === pendingFocus);
     pendingFocus = null;
     if (ob) {
-      st.k = 4.5;
-      st.x = Math.min(0, Math.max(vb.width * (1 - st.k), vb.width / 2 - ob.x * st.k));
-      st.y = Math.min(0, Math.max(vb.height * (1 - st.k), vb.height / 2 - ob.y * st.k));
-      apply();
+      focusAt(ob.x, ob.y, 4.5);
       openCard(ob);
       const mark = svg.querySelector(`[data-obj="${ob.id}"]`);
       if (mark) mark.classList.add('found');
@@ -2893,10 +2925,10 @@ const sgnN = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v));
 const distM = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * M_PER_U;
 const ucFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
 /* Карта-подложка с собственным слоем: те же улицы и граница, без объектов и событий. */
-function layerMap(id, wrapId, overlay, legend, side){
-  const svg = mapSvg({h:600, id, objects:false, events:false, labels:false, streetnames:false});
+function layerMap(id, wrapId, overlay, legend, side, opts){
+  const svg = mapSvg(Object.assign({h:600, id, objects:false, events:false, labels:false, streetnames:false}, opts||{}));
   const cut = svg.lastIndexOf('</g></svg>');
-  return `<div class="mapside"><div class="panel"><div class="mapwrap" id="${wrapId}">${svg.slice(0, cut)}<g class="ovl">${overlay}</g>${svg.slice(cut)}</div>
+  return `<div class="mapside${opts && opts.wide ? ' wide' : ''}"><div class="panel"><div class="mapwrap" id="${wrapId}">${svg.slice(0, cut)}<g class="ovl">${overlay}</g>${svg.slice(cut)}</div>
     <div class="legend">${legend}</div></div><div class="panel"><div class="body">${side}</div></div></div>`;
 }
 
@@ -2906,6 +2938,20 @@ const T_BAND = {am:{name:'Утро', span:'6:00–10:00', h0:6, h1:10, w0:6, w1:
                 pm:{name:'Вечер', span:'16:00–20:00', h0:16, h1:20, w0:16, w1:22}};
 const T_ZPOS = {z01:[330,418], z02:[600,508], z03:[655,378], z04:[452,540], z05:[655,262], z06:[225,250]};
 const T_ZSHORT = {z01:'Олимпийский парк', z02:'Имеретинская', z03:'Сириус-центр', z04:'Бухта', z05:'Триумфальная', z06:'Мзымта'};
+/* Соседние территории за границей ФТ: куда ведёт каждый въезд, где стоит его подпись
+   (tx, ty) и из какой точки внешнего поля идут стрелки обмена (ax, ay). Ось карты —
+   северо-запад (Адлер) → юго-восток (Псоу), поэтому море слева внизу, горы справа вверху. */
+const T_NEIGH = {
+  nw:   {place:'Адлерский район и центр Сочи', geo:'аэропорт Сочи, А-147 через Мзымту',
+         tx:-132, ty:-96, anchor:'start', ax:-10, ay:-44},
+  rail: {place:'Железная дорога', geo:'Адлер · Аэропорт · Имеретинский курорт',
+         tx:648, ty:-84, anchor:'start', ax:664, ay:-42},
+  se:   {place:'Весёлое и Псоу', geo:'А-147, граница с Абхазией',
+         tx:1148, ty:664, anchor:'end', ax:1086, ay:636}
+};
+/* Географический контекст без чисел: что лежит за границей по сторонам. */
+const T_GEO = [{t:'Чёрное море', x:-126, y:612, a:'start'},
+               {t:'долина Мзымты · Красная Поляна', x:1148, y:120, a:'end'}];
 const loadTier = v => v < 60 ? 0 : v < 80 ? 1 : v < 95 ? 2 : 3;
 const loadWord = v => v >= 100 ? 'перегружен' : v >= 90 ? 'на пределе' : v >= 70 ? 'плотно' : v >= 60 ? 'свободно' : 'есть резерв';
 
@@ -2966,9 +3012,28 @@ function transitDecisions(m){
 
 function transitMap(m){
   const id = 'map-tr'; let s = `<defs><marker id="${id}-ah" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13"
-    orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>`;
+    orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="${id}-ao" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13"
+    orient="auto-start-reverse"><path class="ao" d="M0 0L10 5L0 10z"/></marker></defs>`;
   const mx = Math.max(...m.zones.map(z => Math.abs(z.net)));
   const R = z => 15 + 23 * Math.sqrt(Math.abs(z.net) / mx);
+  /* Внешний пояс: соседние территории за границей ФТ и обмен с ними через въезды.
+     Направления взяты из самих въездов; перетоки — въезд и выезд за выбранное окно. */
+  m.T.gates.forEach(g => {
+    const N = T_NEIGH[g.id]; if (!N) return;
+    const v = g[m.band], dx = g.x - N.ax, dy = g.y - N.ay, L = Math.hypot(dx, dy);
+    const ux = dx / L, uy = dy / L, px = -uy, py = ux;
+    const w = q => (2.2 + q / 330).toFixed(1);
+    const seg = (o, from, to, cls, val, label) => {
+      const x1 = from[0] + px * o, y1 = from[1] + py * o, x2 = to[0] + px * o, y2 = to[1] + py * o;
+      return `<path class="ext ${cls}" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}"
+        stroke-width="${w(val)}" marker-end="url(#${id}-${cls === 'in' ? 'ah' : 'ao'})"
+        data-tip="${esc(label)}"/>`;
+    };
+    const near = [N.ax + ux * 16, N.ay + uy * 16], far = [g.x - ux * 13, g.y - uy * 13];
+    s += seg(-6, near, far, 'in', v[0], `${N.place} → территория: ${fmt(v[0])} въездов за ${m.B.span}`);
+    s += seg(6, far, near, 'out', v[1], `Территория → ${N.place}: ${fmt(v[1])} выездов за ${m.B.span}`);
+  });
   m.pairs.slice(0, 5).forEach(p => {
     const a = T_ZPOS[D.zones[p.i].id], b = T_ZPOS[D.zones[p.j].id];
     const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
@@ -2976,37 +3041,68 @@ function transitMap(m){
     const x1 = a[0] + ux * ra, y1 = a[1] + uy * ra, x2 = b[0] - ux * rb, y2 = b[1] - uy * rb;
     const cx = (x1 + x2) / 2 - uy * L * .16, cy = (y1 + y2) / 2 + ux * L * .16;
     s += `<path class="flow" d="M${x1.toFixed(1)} ${y1.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"
-      stroke-width="${(2 + p.v / 95).toFixed(1)}" marker-end="url(#${id}-ah)"
+      stroke-width="${(2.6 + p.v / 70).toFixed(1)}" marker-end="url(#${id}-ah)"
       data-tip="${esc(`${D.zones[p.i].name} → ${D.zones[p.j].name}: ${fmt(p.v)} человек за ${m.B.span}`)}"/>`;
+    // число прямо на дуге: в середине кривой, со сдвигом от линии
+    const lx = .25 * x1 + .5 * cx + .25 * x2 - uy * 9, ly = .25 * y1 + .5 * cy + .25 * y2 + ux * 9;
+    s += `<text class="fv" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle">${fmt(p.v)}</text>`;
   });
   m.zones.forEach(z => {
     const [x, y] = T_ZPOS[z.id], r = R(z);
-    s += `<g class="zn ${z.net >= 0 ? 'in' : 'out'}${z.name === F.zone ? ' pick' : ''}"><circle cx="${x}" cy="${y}" r="${r.toFixed(1)}"
-      data-tip="${esc(`${z.name}: приезжают ${fmt(z.arr)}, уезжают ${fmt(z.dep)}, сальдо ${sgnN(z.net)}`)}"/>
+    s += `<g class="zn ${z.net >= 0 ? 'in' : 'out'}${z.name === F.zone ? ' pick' : ''}" data-zx="${x}" data-zy="${y}" data-zk="3"><circle cx="${x}" cy="${y}" r="${r.toFixed(1)}"
+      data-tip="${esc(`${z.name}: приезжают ${fmt(z.arr)}, уезжают ${fmt(z.dep)}, сальдо ${sgnN(z.net)}. Нажмите, чтобы приблизить`)}"/>
       <text class="zv" x="${x}" y="${y + 5}" text-anchor="middle">${sgnN(z.net)}</text>
       <text class="zt" x="${x}" y="${(y - r - 7).toFixed(1)}" text-anchor="middle">${esc(T_ZSHORT[z.id])}</text></g>`;
   });
   m.T.gates.forEach((g, i) => {
-    const v = g[m.band], right = g.x > 500;
+    const v = g[m.band], right = g.x > 500, N = T_NEIGH[g.id];
     /* ldx/ldy в данных — ручное смещение подписи там, где она легла бы на магистраль */
     const tx = g.x + (g.ldx ?? (right ? -14 : 14)), ty = g.y + (g.ldy ?? (g.y < 100 ? 18 : -16));
-    s += `<g class="gate"><path d="M${g.x} ${g.y - 9}l9 9l-9 9l-9 -9z" data-tip="${esc(`${g.name} (${g.sub}): въезд ${fmt(v[0])}, выезд ${fmt(v[1])}`)}"/>
+    /* имя и числа въезда стоят в карточке соседа во внешнем поле — у ромба их не повторяем */
+    s += `<g class="gate" data-zx="${g.x}" data-zy="${g.y}" data-zk="3.4"><path d="M${g.x} ${g.y - 9}l9 9l-9 9l-9 -9z" data-tip="${esc(`${g.name} (${g.sub}): въезд ${fmt(v[0])}, выезд ${fmt(v[1])}. Нажмите, чтобы приблизить`)}"/>${N ? '' : `
       <text class="gt" x="${tx}" y="${ty}" text-anchor="${right ? 'end' : 'start'}">${esc(g.name)}</text>
-      <text class="gv" x="${tx}" y="${ty + 16}" text-anchor="${right ? 'end' : 'start'}">въезд ${fmt(v[0])} · выезд ${fmt(v[1])}</text></g>`;
+      <text class="gv" x="${tx}" y="${ty + 16}" text-anchor="${right ? 'end' : 'start'}">въезд ${fmt(v[0])} · выезд ${fmt(v[1])}</text>`}</g>`;
   });
+  // подписи соседних территорий во внешнем поле
+  m.T.gates.forEach(g => {
+    const N = T_NEIGH[g.id]; if (!N) return;
+    const v = g[m.band], net = v[0] - v[1];
+    s += `<g class="nb"><text class="nbt" x="${N.tx}" y="${N.ty}" text-anchor="${N.anchor}">${esc(N.place)}</text>
+      <text class="nbs" x="${N.tx}" y="${N.ty + 17}" text-anchor="${N.anchor}">${esc(N.geo)}</text>
+      <text class="nbv" x="${N.tx}" y="${N.ty + 36}" text-anchor="${N.anchor}">въезд ${fmt(v[0])} · выезд ${fmt(v[1])} · сальдо ${sgnN(net)}</text></g>`;
+  });
+  s += T_GEO.map(gg => `<text class="geo" x="${gg.x}" y="${gg.y}" text-anchor="${gg.a}">${esc(gg.t)}</text>`).join('');
+  const nr = nearSummary();
   return layerMap(id, 'trmap', s, `
     <span><span class="dot" style="background:var(--accent)"></span>зона принимает людей</span>
     <span><span class="dot" style="background:var(--medium)"></span>зона отдаёт людей</span>
     <span><span class="dot rh" style="background:var(--text)"></span>въезд на территорию</span>
-    <span>стрелки — пять самых сильных потоков между зонами</span>`, `
+    <span>стрелки между зонами — пять самых сильных потоков, число на стрелке — человек за окно</span>
+    <span>стрелки за границей — обмен с соседями: синяя внутрь, жёлтая наружу</span>
+    <span>нажмите зону или въезд, чтобы приблизить</span>`, `
     <h3 class="sideh">Въезды на территорию, ${m.B.span}</h3>
     <table class="mini"><thead><tr><th>Въезд</th><th class="num">Въезжают</th><th class="num">Выезжают</th></tr></thead>
-      <tbody>${m.T.gates.map(g => `<tr><td>${esc(g.name)}<div class="sub2">${esc(g.sub)}</div></td>
+      <tbody>${m.T.gates.map(g => `<tr><td>${esc(g.name)}<div class="sub2">${esc(T_NEIGH[g.id] ? T_NEIGH[g.id].geo : g.sub)}</div></td>
         <td class="num">${fmt(g[m.band][0])}</td><td class="num">${fmt(g[m.band][1])}</td></tr>`).join('')}</tbody></table>
     <h3 class="sideh" style="margin-top:22px">Главные потоки между зонами</h3>
     <table class="mini"><tbody>${m.pairs.slice(0, 5).map(p => `<tr><td>${esc(D.zones[p.i].name)} → ${esc(D.zones[p.j].name)}</td>
       <td class="num">${fmt(p.v)}</td></tr>`).join('')}</tbody></table>
-    <p class="tip">${m.band === 'am' ? 'Утром жилые зоны отдают людей, деловые и учебные — принимают.' : 'Вечером поток разворачивается: жилые зоны принимают людей обратно, а к набережной и в Олимпийский парк едут гости.'}</p>`);
+    <h3 class="sideh" style="margin-top:22px">Что у соседей${h('B','Ассортимент — число товаров с продажами за 13 недель по данным ГИС МТ на каждой территории; цены — средневзвешенная цена упаковки оттуда же. Это данные учёта, класс A и B, в отличие от самих поездок. Подробно — «Экономика → Окружение».')}</h3>
+    <table class="mini"><tbody>
+      <tr><td>Товаров с продажами, Сириус</td><td class="num">${fmt(nr.here)}</td></tr>
+      <tr><td>${esc(NEAR[0])}</td><td class="num">${fmt(nr.adler)}</td></tr>
+      <tr><td>${esc(NEAR[1])}</td><td class="num">${fmt(nr.sochi)}</td></tr></tbody></table>
+    <p class="tip">${nr.dearer ? `${plural(nr.dearer,'товар','товара','товаров')} из ${nr.rows} на территории дороже, чем в Адлерском районе, больше чем на 5%. ` : ''}Ассортимент у соседей шире: ${pct1(nr.ratio)} от Адлерского района. Это причина ездить за покупками, а не доказательство поездок — <a class="linkish" href="#near">Экономика → Окружение</a>.</p>
+    <p class="tip">${m.band === 'am' ? 'Утром жилые зоны отдают людей, деловые и учебные — принимают.' : 'Вечером поток разворачивается: жилые зоны принимают людей обратно, а к набережной и в Олимпийский парк едут гости.'}</p>`,
+    {h:760, pad:{l:160, t:120, r:160, b:70}, controls:true, wide:true});
+}
+
+/* Короткая справка о соседях для карты транспорта: ассортимент и цены с вкладки «Окружение». */
+function nearSummary(){
+  const here = sumOf(D.nearAssort, a => a.here), adler = sumOf(D.nearAssort, a => a.adler),
+        sochi = sumOf(D.nearAssort, a => a.sochi);
+  const d = D.skus.map(s => (pAvg(s.prices['Сириус']) / pAvg(s.near[NEAR[0]]) - 1) * 100);
+  return {here, adler, sochi, ratio:here / adler * 100, rows:d.length, dearer:d.filter(v => v > 5).length};
 }
 
 function transitBody(){
