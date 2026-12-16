@@ -1398,9 +1398,9 @@ function buildFeed(){
 /* Что фильтр делает с лентой: там, где измерение к теме не применимо, это сказано словами. */
 function feedNote(){
   const n = [];
-  if (F.zone) n.push(`Зона «${esc(F.zone)}» сужает нарушения, оборот и молчащие объекты, сезонные и учётные препараты, рост отпуска лекарств. Наличие и цены лекарств, цены и запасы товаров, продажи категорий остаются по территории целиком: в источнике они на зоны не делятся.`);
-  if (F.type === 'Аптека') n.push('Тип «Аптека»: нарушения в рознице, цены и оборот товаров не показаны — аптеки отчитываются в МДЛП, а не в ГИС МТ.');
-  else if (F.type) n.push(`Тип «${esc(F.type)}» сужает нарушения, оборот и молчащие объекты. Лекарства не показаны: к этому типу объектов они не относятся. Цены и запасы — каталог территории целиком.`);
+  if (F.zone) n.push(`Зона «${esc(F.zone)}» сужает нарушения, оборот и молчащие объекты, сезонные и учётные препараты, рост отпуска лекарств, а также наличие и отпуск лекарств — по аптекам зоны. Цены лекарств, цены товаров и продажи категорий остаются по территории целиком: в источнике они на зоны не делятся.`);
+  if (F.type === 'Аптека') n.push('Тип «Аптека»: нарушения в рознице, цены, оборот и ассортимент товаров не показаны — аптеки отчитываются в МДЛП, а не в ГИС МТ.');
+  else if (F.type) n.push(`Тип «${esc(F.type)}» сужает нарушения, оборот и молчащие объекты. Лекарства не показаны: к этому типу объектов они не относятся. Цены — каталог территории целиком.`);
   if (F.period !== 1) n.push(`Период «${pLab()}» пересчитывает нарушения и оборот. Лекарства, цены и молчащие объекты — срез на дату, от периода не зависят.`
     + (2 * F.period > D.weeks.length ? ' Сдвиги оборота за этот период не считаются: в данных нет такого же предыдущего периода для сравнения.' : ''));
   return `<div class="feednote">${n.map(t => `<p>${t}</p>`).join('')}
@@ -2537,6 +2537,11 @@ function assortRows(){
   }).sort((a, b) => a.n - b.n)};
 }
 function assortTab(){
+  /* Аптеки отчитываются в МДЛП и товарных чеков в ГИС МТ не дают. Без этой
+     отсечки витрина ставила бы аптеке в упрёк, что она не торгует лимонадом. */
+  if (F.type === 'Аптека') return `<div class="sec-h"><h2>Представленность ассортимента</h2>
+    <span class="sub">тип «Аптека»</span></div>
+    <div class="empty">Для аптек представленность товаров не считается: аптеки передают сведения в МДЛП, а товарные чеки ГИС МТ по ним не приходят. Ассортимент лекарств — в разделе «Лекарства».</div>`;
   const {live, rows} = assortRows();
   const thin = rows.filter(r => r.share < 25);
   const verdict = !live.length
@@ -2716,8 +2721,10 @@ function pkuTab(){
 function supAgg(lines){
   const m = new Map(); let tot = 0;
   for (const l of lines) { let r = m.get(l.s);
-    if (!r) { r = {s:SUP_BY[l.s], q:0, objs:new Set(), cats:{}}; m.set(l.s, r); }
-    r.q += l.q; r.objs.add(l.o); tot += l.q; if (l.c) r.cats[l.c] = (r.cats[l.c] || 0) + l.q; }
+    if (!r) { r = {s:SUP_BY[l.s], q:0, objs:new Set(), inns:new Set(), cats:{}}; m.set(l.s, r); }
+    /* По товарам поставка известна до юрлица, а не до точки: там получателей
+       считаем по разным ИНН, иначе две точки одной сети дали бы двух получателей. */
+    r.q += l.q; r.objs.add(l.o); if (OBJ_BY[l.o]) r.inns.add(OBJ_BY[l.o].inn); tot += l.q; if (l.c) r.cats[l.c] = (r.cats[l.c] || 0) + l.q; }
   const rows = [...m.values()].sort((a, b) => b.q - a.q);
   rows.forEach(r => r.share = tot ? r.q / tot * 100 : 0);
   return {rows, tot};
@@ -2725,7 +2732,7 @@ function supAgg(lines){
 const depChip = v => v >= 50 ? '<span class="chip on bg-high">зависимость от одного</span>'
   : v >= 35 ? '<span class="chip on bg-medium">один заметно крупнее</span>' : '<span class="chip">распределено</span>';
 const DEP_HINT = 'Доля крупнейшего поставщика в объёме. Пороги наши: от 50 % — зависимость от одного поставщика, от 35 % — один заметно крупнее остальных. Их надо согласовать.';
-function supTable(agg, recv, hintA){
+function supTable(agg, recv, hintA, byInn){
   return `<div class="tablewrap cards"><table class="rsp">
     <thead><tr><th>Поставщик</th><th>Откуда</th>
       <th class="num">Упаковок в неделю${h('A', hintA)}</th>
@@ -2737,7 +2744,7 @@ function supTable(agg, recv, hintA){
       <td class="num">${fmt(r.q)}</td>
       <td class="num ${r.share >= 50 ? 'lv-high' : ''}">${pct1(r.share)}
         <span class="cellbar ${r.share >= 50 ? 'warn' : ''}"><i style="width:${r.share.toFixed(1)}%"></i></span></td>
-      <td class="num">${r.objs.size}</td></tr>`).join('')}</tbody></table></div>`;
+      <td class="num">${byInn ? r.inns.size : r.objs.size}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function phSupTab(){
   const ids = phIds(), lines = D.phSupply.filter(l => ids.has(l.o)), agg = supAgg(lines), top = agg.rows[0];
@@ -2773,7 +2780,7 @@ function supGoodsTab(){
   const city = new Map(); agg.rows.forEach(r => city.set(r.s.city, (city.get(r.s.city) || 0) + r.share));
   const cities = [...city.entries()].sort((a, b) => b[1] - a[1]);
   return `<div class="sec-h"><h2>Основные поставщики товаров${h('A','Откуда товар заходит на территорию: отгрузки поставщиков в адрес юридических лиц, торгующих на территории, по ГИС МТ, средняя неделя за 13 недель. Поставка известна до юридического лица-получателя, а не до торговой точки. Названия поставщиков в прототипе условные.')}</h2>
-    <span class="sub">источник — ГИС МТ, товары без лекарств · средняя неделя за 13 недель · получателей в выборке: ${new Set(lines.map(l => l.o)).size}</span></div>
+    <span class="sub">источник — ГИС МТ, товары без лекарств · средняя неделя за 13 недель · юридических лиц-получателей в выборке: ${new Set(lines.map(l => OBJ_BY[l.o] && OBJ_BY[l.o].inn)).size}</span></div>
   ${tabVerdict(dep.length ? 'medium' : 'normal', dep.length ? 'Есть на что посмотреть' : 'Поставки распределены',
     dep.length ? `в ${plural(dep.length,'категории','категориях','категориях')} больше половины объёма даёт один поставщик: ${esc(listRu(dep.map(x => x.cat.toLowerCase() + ' — ' + x.top.s.name + ', ' + pct1(x.top.share))))}`
                : 'ни в одной категории один поставщик не даёт больше половины объёма',
@@ -2788,7 +2795,7 @@ function supGoodsTab(){
       <td class="num ${x.top.share >= 50 ? 'lv-high' : ''}">${pct1(x.top.share)}<span class="cellbar ${x.top.share >= 50 ? 'warn' : ''}"><i style="width:${x.top.share.toFixed(1)}%"></i></span></td>
       <td class="num">${x.a.rows.length}</td><td>${depChip(x.top.share)}</td></tr>`).join('')}</tbody></table></div>
   <div class="sec-h"><h2>Все поставщики</h2><span class="sub">откуда заходит товар: ${esc(cities.map(c => c[0] + ' — ' + pct1(c[1])).join(' · '))}</span></div>
-  ${supTable(agg, 'Получателей', 'Упаковок (кодов маркировки), отгруженных поставщиком в адрес юридических лиц выборки, в среднюю неделю за 13 недель — приёмка по ГИС МТ.')}
+  ${supTable(agg, 'Юрлиц-получателей', 'Упаковок (кодов маркировки), отгруженных поставщиком в адрес юридических лиц выборки, в среднюю неделю за 13 недель — приёмка по ГИС МТ.', true)}
   <p class="tip">Поставка в ГИС МТ записана на юридическое лицо, а не на торговую точку. В выборку фильтра юридическое лицо попадает, если в ней есть его объект; у юридического лица с несколькими точками разложить поставку по точкам нельзя — её объём показан целиком. Поставщики лекарств — в разделе «Лекарства», там получатель известен до аптеки.</p>`;
 }
 
